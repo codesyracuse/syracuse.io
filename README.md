@@ -2,7 +2,7 @@
 
 The front door to Syracuse's tech community: monthly meetups, a local Slack, and a monthly email. Run by CODES, a 501(c)(3) nonprofit.
 
-Static [Astro](https://astro.build) site on Cloudflare Workers. The design and content specs are in [`docs/rebuild/`](docs/rebuild/00-START-HERE.md).
+Static [Astro](https://astro.build) site on Cloudflare Workers, plus one server route (`/api/join`) for the signup form. The design and content specs are in [`docs/rebuild/`](docs/rebuild/00-START-HERE.md).
 
 ## Develop
 
@@ -22,6 +22,8 @@ npm run build && npm run preview   # http://localhost:4321
 | `npm test`        | Build, preview, and run the Playwright tests |
 
 Install the test browser once with `npx playwright install chromium`.
+
+To try `/join` locally, put its keys in `.dev.vars` (gitignored): `BUTTONDOWN_API_KEY`, `LINEAR_API_KEY`, `LINEAR_TEAM_ID`, optionally `LINEAR_PROJECT_ID` and `TURNSTILE_SECRET_KEY`. In production they're Worker secrets (`npx wrangler secret put NAME`).
 
 ## Updating content
 

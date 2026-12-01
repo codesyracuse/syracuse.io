@@ -28,7 +28,7 @@ test.describe("Layout", () => {
     // Falls back to the email signup if the feed has nothing scheduled.
     await expect(rsvp).toHaveAttribute(
       "href",
-      /^(\/#email|https:\/\/www\.meetup\.com\/.+utm_source=syracuse\.io.+utm_campaign=open-hack)/
+      /^(\/join\?want=email|https:\/\/www\.meetup\.com\/.+utm_source=syracuse\.io.+utm_campaign=open-hack)/
     );
   });
 

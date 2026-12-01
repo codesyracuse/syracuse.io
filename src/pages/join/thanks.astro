@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Thanks · syracuse.io"
+  description="Your request to join the syracuse.io community is in."
+>
+  <section slot="hero" class="wrap pb-12 pt-8">
+    <h1
+      class="text-[clamp(48px,7vw,84px)] font-extrabold leading-[0.95] tracking-[-0.03em]"
+    >
+      Thanks!
+    </h1>
+  </section>
+
+  <section class="wrap pb-16 pt-14">
+    <p class="max-w-[36rem] text-xl leading-normal">
+      Your request is in. We look at requests by hand to keep spammers out, so
+      give us a few days. Watch your inbox for your Slack invite, or a note
+      asking you to confirm the email.
+    </p>
+    <p class="mt-6">
+      <a href="/" class="font-mono text-sm font-bold">back to syracuse.io →</a>
+    </p>
+  </section>
+</BaseLayout>

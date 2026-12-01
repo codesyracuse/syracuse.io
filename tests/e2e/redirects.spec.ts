@@ -15,10 +15,10 @@ test.describe("Redirects", () => {
     expect(location).toMatch(/^https:\/\/join\.slack\.com\//);
   });
 
-  test("/email goes to the signup on home", async ({ request }) => {
+  test("/email goes to /join", async ({ request }) => {
     const { status, location } = await redirect(request, "/email");
     expect(status).toBe(301);
-    expect(location).toMatch(/\/#email$/);
+    expect(location).toMatch(/\/join\?want=email$/);
   });
 
   for (const from of ["/support", "/sponsor", "/about"]) {

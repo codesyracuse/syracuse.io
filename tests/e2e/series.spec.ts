@@ -109,7 +109,7 @@ test.describe("Series page /open-hack", () => {
     ).toHaveAttribute("href", "/slack");
     await expect(
       page.getByRole("link", { name: "get the email" })
-    ).toHaveAttribute("href", "/#email");
+    ).toHaveAttribute("href", "/join?want=email");
   });
 
   test("emits Event JSON-LD", async ({ page }) => {

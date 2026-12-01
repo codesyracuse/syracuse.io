@@ -12,10 +12,6 @@ export const MIKE_EMAIL = "mike@syracuse.io";
 /** Canonical general contact address for the footer. */
 export const CONTACT_EMAIL = "hi@syracuse.io";
 
-/** Buttondown's embed endpoint for the monthly email list. */
-export const EMAIL_FORM_ACTION =
-  "https://buttondown.com/api/emails/embed-subscribe/syracuseio";
-
 /** Prices shown on /codes and /jobs. */
 export const PRICES = {
   featuredJob: "$99 for 30 days",

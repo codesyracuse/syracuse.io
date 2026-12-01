@@ -7,6 +7,7 @@ export const GET: APIRoute = async () => {
   const paths = [
     "/",
     ...series.map((s) => `/${s.id}`),
+    "/join",
     "/codes",
     "/jobs",
     "/code-of-conduct",

@@ -20,7 +20,7 @@ const { title, description, canonical, jsonLd = [] } = Astro.props;
 // nothing is scheduled.
 const next = await getNextEvent();
 const rsvp = {
-  href: next ? rsvpUrl(next) : "/#email",
+  href: next ? rsvpUrl(next) : "/join?want=email",
   series: next?.series ?? "community",
   provider: next?.provider,
 };

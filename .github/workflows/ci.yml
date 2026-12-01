@@ -77,6 +77,7 @@ jobs:
           PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
           PUBLIC_ADS_ID: ${{ vars.PUBLIC_ADS_ID }}
           PUBLIC_ADS_CONVERSIONS: ${{ vars.PUBLIC_ADS_CONVERSIONS }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
 
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v4
@@ -87,7 +88,7 @@ jobs:
           # adapter generates config for it, and floating to latest has broken
           # deploys before. Bump this whenever the lockfile's wrangler changes.
           wranglerVersion: "4.151.0"
-          command: deploy --config dist/client/wrangler.json
+          command: deploy --config dist/server/wrangler.json
 
   # Uploads a pull request's build as a preview version without deploying it.
   # Placeholders are allowed and analytics stay off. The preview URL is printed
@@ -112,8 +113,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The Turnstile site key goes in previews too: they share the Worker's
+      # secrets, so with TURNSTILE_SECRET_KEY set and no widget, /join would
+      # reject every request.
       - name: Build site
         run: npm run build
+        env:
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
 
       - name: Upload preview version
         uses: cloudflare/wrangler-action@v4
@@ -121,7 +127,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.151.0"
-          command: versions upload --config dist/client/wrangler.json --preview-alias pr-${{ github.event.number }}
+          command: versions upload --config dist/server/wrangler.json --preview-alias pr-${{ github.event.number }}
 
   # GitHub turns off scheduled workflows in public repos after 60 days without
   # repository activity, which would stop the daily rebuild. Re-enabling the

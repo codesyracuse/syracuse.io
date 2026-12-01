@@ -21,7 +21,7 @@ export default defineConfig({
   redirects: {
     // The invite link is temporary, so it's a 302; the rest are permanent.
     "/slack": { status: 302, destination: SLACK_INVITE_URL },
-    "/email": { status: 301, destination: "/#email" },
+    "/email": { status: 301, destination: "/join?want=email" },
     "/support": { status: 301, destination: "/codes" },
     "/sponsor": { status: 301, destination: "/codes" },
     "/about": { status: 301, destination: "/codes" },
