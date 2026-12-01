@@ -185,10 +185,6 @@ function quoted(text: string): string {
  * The review queue: one Linear issue per request, in the codesyracuse
  * workspace. Returns false when the queue isn't configured or Linear fails,
  * so the caller can tell the person to email us instead of losing them.
- *
- * TODO(crm): every signup should also land in the Givebutter CRM, with how
- * they heard about us and their Syracuse ties. That needs a Givebutter API
- * key and a contacts call here.
  */
 async function queueForReview(
   config: JoinConfig,
