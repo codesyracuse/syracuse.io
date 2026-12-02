@@ -150,6 +150,7 @@ test.describe("Home", () => {
 
   test("emits Event JSON-LD for upcoming events", async ({ page }) => {
     await page.goto("/");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     const blocks = await page
       .locator('script[type="application/ld+json"]')
       .allTextContents();
@@ -168,6 +169,7 @@ test.describe("Home", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     await expect(page.getByRole("link", { name: /^RSVP for / })).toBeVisible();
     await context.close();
   });
