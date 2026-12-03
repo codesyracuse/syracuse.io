@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { hasNextEvent, NOTHING_SCHEDULED } from "./next-event";
 
 const GOOGLE = "**/www.googletagmanager.com/**";
 
@@ -77,6 +78,7 @@ test.describe("Analytics", () => {
   }) => {
     await page.route(GOOGLE, (route) => route.fulfill({ body: "" }));
     await page.goto("/");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     await stayOnPage(page);
     await page.getByRole("link", { name: /^RSVP for / }).click();
     const sent = await events(page);
