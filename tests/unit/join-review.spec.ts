@@ -1,0 +1,151 @@
+import { test, expect } from "@playwright/test";
+import { signReview, verifyReview } from "../../src/lib/join/token";
+import { actOnReview, showReview } from "../../src/lib/join/review";
+
+const SECRET = "test-secret";
+const INCOMING = "https://hooks.slack.com/services/T0/B0/abc";
+const req = {
+  email: "sam@example.com",
+  slack: true,
+  newsletter: true,
+  heard: "Open Hack",
+  ties: "<b>live here</b>",
+};
+
+type Call = { url: string; init?: RequestInit };
+
+function fakeFetch(buttondown?: Response) {
+  const calls: Call[] = [];
+  const fn = (async (url: string | URL | Request, init?: RequestInit) => {
+    const u = String(url);
+    calls.push({ url: u, init });
+    if (u.includes("buttondown"))
+      return buttondown ?? new Response("{}", { status: 201 });
+    if (u.includes("hooks.slack.com")) return new Response("ok");
+    throw new Error(`unexpected fetch ${u}`);
+  }) as typeof fetch;
+  return { fn, calls };
+}
+
+const hosts = (calls: Call[]) => calls.map((c) => new URL(c.url).hostname);
+
+test.describe("review tokens", () => {
+  test("round-trip, and reject forgeries, other secrets and old links", async () => {
+    const now = Date.UTC(2026, 11, 3);
+    const token = await signReview(req, SECRET, now);
+    expect(await verifyReview(token, SECRET, now)).toMatchObject(req);
+    expect(await verifyReview(token, "other", now)).toBeNull();
+
+    const [body, sig] = token.split(".");
+    const forged = btoa(
+      JSON.stringify({
+        e: "evil@example.com",
+        s: 1,
+        n: 1,
+        h: "",
+        t: "",
+        x: now * 2,
+      })
+    )
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+    expect(await verifyReview(`${forged}.${sig}`, SECRET, now)).toBeNull();
+    expect(await verifyReview(`${body}.`, SECRET, now)).toBeNull();
+    expect(await verifyReview("nonsense", SECRET, now)).toBeNull();
+
+    const in31Days = now + 31 * 24 * 60 * 60 * 1000;
+    expect(await verifyReview(token, SECRET, in31Days)).toBeNull();
+  });
+});
+
+test.describe("review page", () => {
+  test("opening the link changes nothing and escapes what they typed", async () => {
+    const token = await signReview(req, SECRET);
+    const p = await showReview(token, { reviewSecret: SECRET });
+    expect(p.status).toBe(200);
+    expect(p.body).toContain('method="post"');
+    expect(p.body).toContain('value="approve"');
+    expect(p.body).toContain('value="deny"');
+    expect(p.body).toContain("&lt;b&gt;live here&lt;/b&gt;");
+    expect(p.body).not.toContain("<b>live here");
+  });
+
+  test("a bad link or a missing secret says so", async () => {
+    expect((await showReview("nope", { reviewSecret: SECRET })).status).toBe(
+      400
+    );
+    expect((await showReview("nope", {})).status).toBe(503);
+  });
+
+  test("approve adds the newsletter, offers the invite email and notes it in Slack", async () => {
+    const token = await signReview(req, SECRET);
+    const { fn, calls } = fakeFetch();
+    const p = await actOnReview(
+      token,
+      "approve",
+      {
+        reviewSecret: SECRET,
+        buttondownApiKey: "bd",
+        slackReviewWebhookUrl: INCOMING,
+      },
+      fn
+    );
+    expect(p.status).toBe(200);
+    expect(hosts(calls)).toEqual(["api.buttondown.com", "hooks.slack.com"]);
+    const added = JSON.parse(String(calls[0].init?.body));
+    expect(added.email_address).toBe("sam@example.com");
+    expect(added.type).toBeUndefined();
+    expect(added.ip_address).toBeUndefined();
+    expect(p.body).toContain("mailto:sam@example.com?");
+    expect(p.body).toContain("join.slack.com");
+    expect(JSON.parse(String(calls[1].init?.body)).text).toContain("approved");
+  });
+
+  test("deny sends nothing to them, only a note in Slack", async () => {
+    const token = await signReview(req, SECRET);
+    const { fn, calls } = fakeFetch();
+    const p = await actOnReview(
+      token,
+      "deny",
+      {
+        reviewSecret: SECRET,
+        buttondownApiKey: "bd",
+        slackReviewWebhookUrl: INCOMING,
+      },
+      fn
+    );
+    expect(p.title).toBe("Denied");
+    expect(hosts(calls)).toEqual(["hooks.slack.com"]);
+    expect(JSON.parse(String(calls[0].init?.body)).text).toContain("denied");
+  });
+
+  test("a workflow trigger isn't posted to again, so the workflow doesn't rerun", async () => {
+    const token = await signReview({ ...req, slack: false }, SECRET);
+    const { fn, calls } = fakeFetch();
+    await actOnReview(
+      token,
+      "approve",
+      {
+        reviewSecret: SECRET,
+        buttondownApiKey: "bd",
+        slackReviewWebhookUrl: "https://hooks.slack.com/triggers/T0/1/abc",
+      },
+      fn
+    );
+    expect(hosts(calls)).toEqual(["api.buttondown.com"]);
+  });
+
+  test("a bad token or action does nothing", async () => {
+    const { fn, calls } = fakeFetch();
+    const cfg = {
+      reviewSecret: SECRET,
+      buttondownApiKey: "bd",
+      slackReviewWebhookUrl: INCOMING,
+    };
+    expect((await actOnReview("nope", "approve", cfg, fn)).status).toBe(400);
+    const token = await signReview(req, SECRET);
+    expect((await actOnReview(token, "delete", cfg, fn)).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+});

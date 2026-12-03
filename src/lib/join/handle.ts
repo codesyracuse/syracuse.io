@@ -9,12 +9,20 @@
  * - Newsletter, browser in Eastern time: added to Buttondown right away.
  *   Buttondown emails them to confirm (double opt-in) before they get anything.
  * - Slack (always), or a browser outside Eastern time (or no time zone at
- *   all): the review queue. After a look, we add them to Buttondown and send
- *   the Slack link by hand.
+ *   all): the review queue, a message in a private Slack channel with a link
+ *   to approve or deny (src/lib/join/review.ts).
  * - Bots (filled the hidden field, or submitted faster than a person can):
  *   told "thanks" and dropped, so they learn nothing.
  */
+import { addToButtondown } from "./buttondown";
 import { isEasternTimeZone } from "./eastern";
+import {
+  isSlackHook,
+  isWorkflowTrigger,
+  postToSlack,
+  slackSafe,
+} from "./slack";
+import { signReview } from "./token";
 
 export interface JoinConfig {
   buttondownApiKey?: string;
@@ -25,6 +33,8 @@ export interface JoinConfig {
    * (hooks.slack.com/triggers/...).
    */
   slackReviewWebhookUrl?: string;
+  /** Signs the approve/deny links. Without it, messages carry no links. */
+  reviewSecret?: string;
 }
 
 export interface JoinContext {
@@ -33,6 +43,8 @@ export interface JoinContext {
   country?: string;
   region?: string;
   city?: string;
+  /** The site's origin, for links back to it (e.g. https://syracuse.io). */
+  origin?: string;
 }
 
 export interface JoinResult {
@@ -125,77 +137,11 @@ async function verifyTurnstile(
   }
 }
 
-type AddResult = "added" | "blocked" | "error";
-
-/** Buttondown's error codes for a subscriber its firewall turned away. */
-const BLOCKED_CODES = [
-  "ip_address_spammy",
-  "email_blocked",
-  "subscriber_blocked",
-];
-const EXISTS_CODES = ["email_already_exists", "subscriber_already_exists"];
-
-async function addToButtondown(
-  apiKey: string,
-  s: Signup,
-  ip: string | undefined,
-  fetchImpl: Fetch
-): Promise<AddResult> {
-  const notes = [
-    s.heard && `How they heard: ${s.heard}`,
-    s.ties && `Ties to Syracuse: ${s.ties}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-  try {
-    const res = await fetchImpl("https://api.buttondown.com/v1/subscribers", {
-      method: "POST",
-      headers: {
-        Authorization: `Token ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      // No `type`: new API subscribers start unactivated and get Buttondown's
-      // confirmation email. Passing the visitor's IP lets Buttondown's
-      // firewall judge them instead of judging our server.
-      body: JSON.stringify({
-        email_address: s.email,
-        ip_address: ip,
-        referrer_url: "https://syracuse.io/join",
-        utm_source: "syracuse.io",
-        utm_medium: "join",
-        ...(notes && { notes }),
-      }),
-    });
-    if (res.ok) return "added";
-    const text = await res.text();
-    if (EXISTS_CODES.some((c) => text.includes(c))) return "added";
-    if (BLOCKED_CODES.some((c) => text.includes(c))) return "blocked";
-    console.error(`join: Buttondown returned ${res.status}`);
-    return "error";
-  } catch (err) {
-    console.error("join: Buttondown request failed", err);
-    return "error";
-  }
-}
-
-/**
- * Text from the form, made safe for a Slack message: escaping &, < and >
- * means nobody can sneak in an @channel, a mention or a disguised link.
- */
-function slackSafe(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
 /** A free-text answer as a Slack code block it can't break out of. */
 function quoted(text: string): string {
   if (!text) return "_(no answer)_";
   return "```" + slackSafe(text).replace(/`/g, "'") + "```";
 }
-
-const SLACK_HOOKS = "https://hooks.slack.com/";
 
 /**
  * The review queue: one Slack message per request. Returns false when the
@@ -215,7 +161,7 @@ async function queueForReview(
   fetchImpl: Fetch
 ): Promise<boolean> {
   const url = config.slackReviewWebhookUrl;
-  if (!url || !url.startsWith(SLACK_HOOKS)) {
+  if (!isSlackHook(url)) {
     console.error(
       "join: review queue isn't configured (SLACK_REVIEW_WEBHOOK_URL)"
     );
@@ -235,7 +181,12 @@ async function queueForReview(
     newsletter: newsletterStatus,
     heard: slackSafe(s.heard || "(no answer)"),
     ties: slackSafe(s.ties || "(no answer)"),
+    review_url: "",
   };
+  if (config.reviewSecret && ctx.origin) {
+    const token = await signReview(s, config.reviewSecret);
+    details.review_url = `${ctx.origin}/api/join/review?t=${token}`;
+  }
   const text = [
     `*New /join request from ${details.email}*`,
     `• *Wants:* ${details.wants}`,
@@ -247,23 +198,15 @@ async function queueForReview(
     quoted(s.heard),
     "*What are your ties to Syracuse?*",
     quoted(s.ties),
-    "To approve, add them to Buttondown if they asked for the email and send them the Slack link. Otherwise ignore this.",
+    details.review_url
+      ? `<${details.review_url}|Approve or deny>`
+      : "To approve, add them to Buttondown if they asked for the email and send them the Slack link. Otherwise ignore this.",
   ].join("\n");
-  const isWorkflow = url.startsWith(SLACK_HOOKS + "triggers/");
-
-  try {
-    const res = await fetchImpl(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(isWorkflow ? { text, ...details } : { text }),
-    });
-    if (res.ok) return true;
-    console.error(`join: Slack returned ${res.status}`);
-    return false;
-  } catch (err) {
-    console.error("join: Slack request failed", err);
-    return false;
-  }
+  return postToSlack(
+    url,
+    isWorkflowTrigger(url) ? { text, ...details } : { text },
+    fetchImpl
+  );
 }
 
 export async function handleJoin(

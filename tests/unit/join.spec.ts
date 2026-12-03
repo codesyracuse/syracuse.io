@@ -130,6 +130,20 @@ test.describe("handleJoin", () => {
     expect(hosts(calls)).toEqual(["hooks.slack.com"]);
   });
 
+  test("with a review secret, the message links to an approve/deny page", async () => {
+    const { fn, calls } = fakeFetch();
+    await handleJoin(
+      fd({ ...person, slack: "1" }),
+      { origin: "https://syracuse.io" },
+      { ...CONFIG, reviewSecret: "s3cret" },
+      fn
+    );
+    const { text } = JSON.parse(String(calls[0].init?.body));
+    expect(text).toMatch(
+      /<https:\/\/syracuse\.io\/api\/join\/review\?t=[\w-]+\.[\w-]+\|Approve or deny>/
+    );
+  });
+
   test("a Workflow Builder trigger also gets each detail as its own variable", async () => {
     const { fn, calls } = fakeFetch();
     await handleJoin(

@@ -3,7 +3,8 @@
  * /join posts here; the logic is in src/lib/join/handle.ts.
  *
  * Keys are Worker secrets (`npx wrangler secret put NAME`), never in the page:
- * BUTTONDOWN_API_KEY, SLACK_REVIEW_WEBHOOK_URL and TURNSTILE_SECRET_KEY.
+ * BUTTONDOWN_API_KEY, SLACK_REVIEW_WEBHOOK_URL, JOIN_REVIEW_SECRET and
+ * TURNSTILE_SECRET_KEY.
  * Locally, put them in .dev.vars (gitignored).
  */
 import type { APIRoute } from "astro";
@@ -33,11 +34,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       country: cf?.country,
       region: cf?.region,
       city: cf?.city,
+      origin: new URL(request.url).origin,
     },
     {
       buttondownApiKey: vars.BUTTONDOWN_API_KEY,
       turnstileSecretKey: vars.TURNSTILE_SECRET_KEY,
       slackReviewWebhookUrl: vars.SLACK_REVIEW_WEBHOOK_URL,
+      reviewSecret: vars.JOIN_REVIEW_SECRET,
     }
   );
 

@@ -125,3 +125,19 @@ test.describe("/api/join", () => {
     expect(await res.text()).toContain('href="/join"');
   });
 });
+
+test.describe("/api/join/review", () => {
+  test("isn't indexed and won't act without its secret", async ({
+    request,
+  }) => {
+    // The test server has no JOIN_REVIEW_SECRET.
+    const res = await request.get("/api/join/review?t=anything");
+    expect(res.status()).toBe(503);
+    expect(res.headers()["x-robots-tag"]).toBe("noindex");
+    expect(res.headers()["cache-control"]).toBe("no-store");
+    const post = await request.post("/api/join/review", {
+      form: { t: "anything", action: "approve" },
+    });
+    expect(post.status()).toBe(503);
+  });
+});
