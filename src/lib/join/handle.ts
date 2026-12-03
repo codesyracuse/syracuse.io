@@ -19,9 +19,12 @@ import { isEasternTimeZone } from "./eastern";
 export interface JoinConfig {
   buttondownApiKey?: string;
   turnstileSecretKey?: string;
-  linearApiKey?: string;
-  linearTeamId?: string;
-  linearProjectId?: string;
+  /**
+   * Where review requests go: a Slack incoming webhook
+   * (hooks.slack.com/services/...) or a Workflow Builder webhook trigger
+   * (hooks.slack.com/triggers/...).
+   */
+  slackReviewWebhookUrl?: string;
 }
 
 export interface JoinContext {
@@ -175,16 +178,33 @@ async function addToButtondown(
   }
 }
 
-/** Free text from the form, made safe to drop into Linear markdown. */
-function quoted(text: string): string {
-  if (!text) return "_(no answer)_";
-  return "```text\n" + text.replace(/`/g, "'") + "\n```";
+/**
+ * Text from the form, made safe for a Slack message: escaping &, < and >
+ * means nobody can sneak in an @channel, a mention or a disguised link.
+ */
+function slackSafe(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
+/** A free-text answer as a Slack code block it can't break out of. */
+function quoted(text: string): string {
+  if (!text) return "_(no answer)_";
+  return "```" + slackSafe(text).replace(/`/g, "'") + "```";
+}
+
+const SLACK_HOOKS = "https://hooks.slack.com/";
+
 /**
- * The review queue: one Linear issue per request, in the codesyracuse
- * workspace. Returns false when the queue isn't configured or Linear fails,
- * so the caller can tell the person to email us instead of losing them.
+ * The review queue: one Slack message per request. Returns false when the
+ * queue isn't configured or Slack fails, so the caller can tell the person to
+ * email us instead of losing them.
+ *
+ * An incoming webhook gets a ready-made message in `text`. A Workflow Builder
+ * trigger gets the same `text` plus each detail as its own variable, so a
+ * workflow can lay them out or add buttons however it likes.
  */
 async function queueForReview(
   config: JoinConfig,
@@ -194,65 +214,54 @@ async function queueForReview(
   ctx: JoinContext,
   fetchImpl: Fetch
 ): Promise<boolean> {
-  if (!config.linearApiKey || !config.linearTeamId) {
+  const url = config.slackReviewWebhookUrl;
+  if (!url || !url.startsWith(SLACK_HOOKS)) {
     console.error(
-      "join: review queue isn't configured (LINEAR_API_KEY, LINEAR_TEAM_ID)"
+      "join: review queue isn't configured (SLACK_REVIEW_WEBHOOK_URL)"
     );
     return false;
   }
-  const wants = [s.slack && "Slack", s.newsletter && "newsletter"]
-    .filter(Boolean)
-    .join(" and ");
-  const where = [ctx.city, ctx.region, ctx.country].filter(Boolean).join(", ");
-  const description = [
-    "Someone asked to join through syracuse.io/join.",
-    "",
-    `- **Email:** ${s.email}`,
-    `- **Wants:** ${wants}`,
-    `- **Why it's in review:** ${reasons.join("; ")}`,
-    `- **Browser time zone:** ${s.timeZone || "not reported"}`,
-    `- **Location from IP:** ${where || "unknown"}`,
-    `- **Newsletter:** ${newsletterStatus}`,
-    "",
-    "**How'd you hear about us?**",
+  const details = {
+    email: slackSafe(s.email),
+    wants: [s.slack && "Slack", s.newsletter && "the email"]
+      .filter(Boolean)
+      .join(" and "),
+    reasons: slackSafe(reasons.join("; ")),
+    time_zone: slackSafe(s.timeZone || "not reported"),
+    location: slackSafe(
+      [ctx.city, ctx.region, ctx.country].filter(Boolean).join(", ") ||
+        "unknown"
+    ),
+    newsletter: newsletterStatus,
+    heard: slackSafe(s.heard || "(no answer)"),
+    ties: slackSafe(s.ties || "(no answer)"),
+  };
+  const text = [
+    `*New /join request from ${details.email}*`,
+    `• *Wants:* ${details.wants}`,
+    `• *Why it's in review:* ${details.reasons}`,
+    `• *Browser time zone:* ${details.time_zone}`,
+    `• *Location from IP:* ${details.location}`,
+    `• *Newsletter:* ${details.newsletter}`,
+    "*How'd you hear about us?*",
     quoted(s.heard),
-    "",
-    "**What are your ties to Syracuse?**",
+    "*What are your ties to Syracuse?*",
     quoted(s.ties),
-    "",
-    "Approve: add them to Buttondown (if they asked for the email) and send the Slack link. Otherwise close this as spam.",
+    "To approve, add them to Buttondown if they asked for the email and send them the Slack link. Otherwise ignore this.",
   ].join("\n");
+  const isWorkflow = url.startsWith(SLACK_HOOKS + "triggers/");
 
   try {
-    const res = await fetchImpl("https://api.linear.app/graphql", {
+    const res = await fetchImpl(url, {
       method: "POST",
-      headers: {
-        Authorization: config.linearApiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        query:
-          "mutation JoinRequest($input: IssueCreateInput!) { issueCreate(input: $input) { success } }",
-        variables: {
-          input: {
-            teamId: config.linearTeamId,
-            ...(config.linearProjectId && {
-              projectId: config.linearProjectId,
-            }),
-            title: `/join request: ${s.email}`,
-            description,
-          },
-        },
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(isWorkflow ? { text, ...details } : { text }),
     });
-    const data = (await res.json()) as {
-      data?: { issueCreate?: { success?: boolean } };
-    };
-    if (data.data?.issueCreate?.success) return true;
-    console.error(`join: Linear returned ${res.status}`);
+    if (res.ok) return true;
+    console.error(`join: Slack returned ${res.status}`);
     return false;
   } catch (err) {
-    console.error("join: Linear request failed", err);
+    console.error("join: Slack request failed", err);
     return false;
   }
 }

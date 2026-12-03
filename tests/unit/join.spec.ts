@@ -4,15 +4,16 @@ import { isEasternTimeZone } from "../../src/lib/join/eastern";
 
 const CONFIG: JoinConfig = {
   buttondownApiKey: "bd-key",
-  linearApiKey: "lin-key",
-  linearTeamId: "team-1",
+  slackReviewWebhookUrl: "https://hooks.slack.com/services/T0/B0/abc",
 };
+
+const WORKFLOW_URL = "https://hooks.slack.com/triggers/T0/1/abc";
 
 type Call = { url: string; init?: RequestInit };
 
 /** A fetch that records calls and answers per host. */
 function fakeFetch(
-  answers: Partial<Record<"buttondown" | "linear" | "turnstile", Response>> = {}
+  answers: Partial<Record<"buttondown" | "slack" | "turnstile", Response>> = {}
 ) {
   const calls: Call[] = [];
   const fn = (async (url: string | URL | Request, init?: RequestInit) => {
@@ -21,11 +22,8 @@ function fakeFetch(
     if (u.includes("buttondown")) {
       return answers.buttondown ?? new Response("{}", { status: 201 });
     }
-    if (u.includes("linear")) {
-      return (
-        answers.linear ??
-        Response.json({ data: { issueCreate: { success: true } } })
-      );
+    if (u.includes("hooks.slack.com")) {
+      return answers.slack ?? new Response("ok");
     }
     if (u.includes("turnstile")) {
       return answers.turnstile ?? Response.json({ success: true });
@@ -96,11 +94,14 @@ test.describe("handleJoin", () => {
     );
     expect(r.ok).toBe(true);
     expect(r.message).toMatch(/Slack requests by hand/);
-    expect(hosts(calls)).toEqual(["api.buttondown.com", "api.linear.app"]);
-    const issue = JSON.parse(String(calls[1].init?.body)).variables.input;
-    expect(issue.teamId).toBe("team-1");
-    expect(issue.description).toContain("asked for Slack");
-    expect(issue.description).toContain("added to Buttondown");
+    expect(hosts(calls)).toEqual(["api.buttondown.com", "hooks.slack.com"]);
+    expect(calls[1].url).toBe(CONFIG.slackReviewWebhookUrl);
+    const msg = JSON.parse(String(calls[1].init?.body));
+    // An incoming webhook gets just the message.
+    expect(Object.keys(msg)).toEqual(["text"]);
+    expect(msg.text).toContain("sam@example.com");
+    expect(msg.text).toContain("asked for Slack");
+    expect(msg.text).toContain("added to Buttondown");
   });
 
   test("outside Eastern, nothing reaches Buttondown until someone reviews it", async () => {
@@ -112,10 +113,10 @@ test.describe("handleJoin", () => {
       fn
     );
     expect(r.ok).toBe(true);
-    expect(hosts(calls)).toEqual(["api.linear.app"]);
-    const issue = JSON.parse(String(calls[0].init?.body)).variables.input;
-    expect(issue.description).toContain("outside Eastern (Asia/Kolkata)");
-    expect(issue.description).toContain("IN");
+    expect(hosts(calls)).toEqual(["hooks.slack.com"]);
+    const { text } = JSON.parse(String(calls[0].init?.body));
+    expect(text).toContain("outside Eastern (Asia/Kolkata)");
+    expect(text).toContain("IN");
   });
 
   test("no time zone at all (no JavaScript) goes to review", async () => {
@@ -126,7 +127,31 @@ test.describe("handleJoin", () => {
       CONFIG,
       fn
     );
-    expect(hosts(calls)).toEqual(["api.linear.app"]);
+    expect(hosts(calls)).toEqual(["hooks.slack.com"]);
+  });
+
+  test("a Workflow Builder trigger also gets each detail as its own variable", async () => {
+    const { fn, calls } = fakeFetch();
+    await handleJoin(
+      fd({ ...person, slack: "1", heard: "Open Hack", ties: "live here" }),
+      { city: "Syracuse", region: "NY", country: "US" },
+      { ...CONFIG, slackReviewWebhookUrl: WORKFLOW_URL },
+      fn
+    );
+    expect(calls[0].url).toBe(WORKFLOW_URL);
+    const body = JSON.parse(String(calls[0].init?.body));
+    expect(body).toMatchObject({
+      email: "sam@example.com",
+      wants: "Slack",
+      reasons: "asked for Slack",
+      time_zone: "America/New_York",
+      location: "Syracuse, NY, US",
+      newsletter: "didn't ask for it",
+      heard: "Open Hack",
+      ties: "live here",
+    });
+    expect(body.text).toContain("sam@example.com");
+    for (const v of Object.values(body)) expect(typeof v).toBe("string");
   });
 
   test("bots get a 'thanks' and nothing else happens", async () => {
@@ -210,8 +235,8 @@ test.describe("handleJoin", () => {
       fn
     );
     expect(r.ok).toBe(true);
-    const issue = JSON.parse(String(calls[1].init?.body)).variables.input;
-    expect(issue.description).toContain("firewall blocked");
+    const { text } = JSON.parse(String(calls[1].init?.body));
+    expect(text).toContain("firewall blocked");
   });
 
   test("tells them to email us when it can't store the request", async () => {
@@ -225,16 +250,27 @@ test.describe("handleJoin", () => {
     expect(r1).toMatchObject({ status: 503, ok: false });
     expect(r1.message).toContain("hi@syracuse.io");
 
-    const linearDown = fakeFetch({
-      linear: new Response("nope", { status: 500 }),
+    const slackDown = fakeFetch({
+      slack: new Response("no_service", { status: 404 }),
     });
     const r2 = await handleJoin(
       fd({ ...person, slack: "1" }),
       {},
       CONFIG,
-      linearDown.fn
+      slackDown.fn
     );
     expect(r2).toMatchObject({ status: 503, ok: false });
+
+    // A URL that isn't Slack's is treated as not configured.
+    const notSlack = fakeFetch();
+    const r4 = await handleJoin(
+      fd({ ...person, slack: "1" }),
+      {},
+      { ...CONFIG, slackReviewWebhookUrl: "https://example.com/hook" },
+      notSlack.fn
+    );
+    expect(r4).toMatchObject({ status: 503, ok: false });
+    expect(notSlack.calls).toHaveLength(0);
 
     const noKey = fakeFetch();
     const r3 = await handleJoin(
@@ -261,15 +297,25 @@ test.describe("handleJoin", () => {
     expect(calls).toHaveLength(0);
   });
 
-  test("free-text answers can't break out of their block in the Linear issue", async () => {
+  test("what people type can't ping the channel or hide a link in Slack", async () => {
     const { fn, calls } = fakeFetch();
     await handleJoin(
-      fd({ ...person, slack: "1", ties: "```\n@everyone [click](http://x)" }),
+      fd({
+        ...person,
+        slack: "1",
+        heard: "```<!channel> <https://evil.example|click me>",
+        ties: "<@U123> & co",
+      }),
       {},
-      CONFIG,
+      { ...CONFIG, slackReviewWebhookUrl: WORKFLOW_URL },
       fn
     );
-    const issue = JSON.parse(String(calls[0].init?.body)).variables.input;
-    expect(issue.description).not.toContain("```\n@everyone");
+    const body = JSON.parse(String(calls[0].init?.body));
+    for (const v of [body.text, body.heard, body.ties]) {
+      expect(v).not.toMatch(/<!channel>|<https:|<@U123>/);
+    }
+    expect(body.text).toContain("&lt;!channel&gt;");
+    expect(body.text).not.toContain("``````");
+    expect(body.ties).toBe("&lt;@U123&gt; &amp; co");
   });
 });

@@ -3,9 +3,8 @@
  * /join posts here; the logic is in src/lib/join/handle.ts.
  *
  * Keys are Worker secrets (`npx wrangler secret put NAME`), never in the page:
- * BUTTONDOWN_API_KEY, TURNSTILE_SECRET_KEY, LINEAR_API_KEY. LINEAR_TEAM_ID
- * and LINEAR_PROJECT_ID aren't secret but are set the same way. Locally, put
- * them in .dev.vars (gitignored).
+ * BUTTONDOWN_API_KEY, SLACK_REVIEW_WEBHOOK_URL and TURNSTILE_SECRET_KEY.
+ * Locally, put them in .dev.vars (gitignored).
  */
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
@@ -38,9 +37,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     {
       buttondownApiKey: vars.BUTTONDOWN_API_KEY,
       turnstileSecretKey: vars.TURNSTILE_SECRET_KEY,
-      linearApiKey: vars.LINEAR_API_KEY,
-      linearTeamId: vars.LINEAR_TEAM_ID,
-      linearProjectId: vars.LINEAR_PROJECT_ID,
+      slackReviewWebhookUrl: vars.SLACK_REVIEW_WEBHOOK_URL,
     }
   );
 

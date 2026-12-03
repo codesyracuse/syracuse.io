@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 /**
- * The tests' preview server has no Buttondown, Turnstile or Linear keys, so
+ * The tests' preview server has no Buttondown, Turnstile or Slack keys, so
  * nothing here can subscribe anyone or open an issue. What reaches the real
  * services is covered by tests/unit/join.spec.ts with a fake fetch.
  */

@@ -59,7 +59,7 @@ for.
   our Givebutter page
 - [Cloudflare](https://www.cloudflare.com/privacypolicy/): hosting and CDN,
   and Turnstile, which checks that the /join form is filled in by a person
-- [Linear](https://linear.app/privacy): where we review /join requests
+- [Slack](https://slack.com/trust/privacy/privacy-policy): our community chat, and where we review /join requests
 - [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement):
   the source of this site is public
 
