@@ -3,7 +3,6 @@ import { defineConfig, sessionDrivers } from "astro/config";
 
 import cloudflare from "@astrojs/cloudflare";
 import buildGuard from "./src/integrations/build-guard.mjs";
-import { SLACK_INVITE_URL } from "./src/config/links.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,8 +18,9 @@ export default defineConfig({
   // adding a KV namespace binding to the Worker.
   session: { driver: sessionDrivers.memory() },
   redirects: {
-    // The invite link is temporary, so it's a 302; the rest are permanent.
-    "/slack": { status: 302, destination: SLACK_INVITE_URL },
+    // Slack requests are reviewed by hand, so /slack goes to the form, not
+    // the invite. A 302 so it can point elsewhere later; the rest are permanent.
+    "/slack": { status: 302, destination: "/join?want=slack" },
     "/email": { status: 301, destination: "/join?want=email" },
     "/support": { status: 301, destination: "/sponsor" },
     "/about": { status: 301, destination: "/codes" },

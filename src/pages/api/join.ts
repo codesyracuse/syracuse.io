@@ -3,8 +3,8 @@
  * /join posts here; the logic is in src/lib/join/handle.ts.
  *
  * Keys are Worker secrets (`npx wrangler secret put NAME`), never in the page:
- * BUTTONDOWN_API_KEY, SLACK_REVIEW_WEBHOOK_URL, JOIN_REVIEW_SECRET and
- * TURNSTILE_SECRET_KEY.
+ * BUTTONDOWN_API_KEY, SLACK_REVIEW_WEBHOOK_URL, JOIN_REVIEW_SECRET,
+ * SLACK_INVITE_URL (read by the review page) and TURNSTILE_SECRET_KEY.
  * Locally, put them in .dev.vars (gitignored).
  */
 import type { APIRoute } from "astro";

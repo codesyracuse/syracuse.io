@@ -23,7 +23,7 @@ npm run build && npm run preview   # http://localhost:4321
 
 Install the test browser once with `npx playwright install chromium`.
 
-To try `/join` locally, put its keys in `.dev.vars` (gitignored): `BUTTONDOWN_API_KEY`, `SLACK_REVIEW_WEBHOOK_URL`, `JOIN_REVIEW_SECRET` and optionally `TURNSTILE_SECRET_KEY`. In production they're Worker secrets (`npx wrangler secret put NAME`).
+To try `/join` locally, put its keys in `.dev.vars` (gitignored): `BUTTONDOWN_API_KEY`, `SLACK_REVIEW_WEBHOOK_URL`, `JOIN_REVIEW_SECRET`, `SLACK_INVITE_URL` and optionally `TURNSTILE_SECRET_KEY`. In production they're Worker secrets (`npx wrangler secret put NAME`).
 
 ## Updating content
 

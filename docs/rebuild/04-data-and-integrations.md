@@ -96,7 +96,7 @@ export const EVENT_FEEDS = [
 
 ## Redirects
 
-`/slack` → current Slack invite URL (set in one config value; use a non-expiring invite). `/email` → `/join?want=email`.
+`/slack` → `/join?want=slack` (Slack requests are reviewed by hand; the invite link lives only in the `SLACK_INVITE_URL` Worker secret). `/email` → `/join?want=email`.
 
 ## Email signup
 

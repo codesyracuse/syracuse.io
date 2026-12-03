@@ -4,6 +4,7 @@ import { actOnReview, showReview } from "../../src/lib/join/review";
 
 const SECRET = "test-secret";
 const INCOMING = "https://hooks.slack.com/services/T0/B0/abc";
+const INVITE = "https://join.slack.com/t/example/shared_invite/zt-test";
 const req = {
   email: "sam@example.com",
   slack: true,
@@ -88,6 +89,7 @@ test.describe("review page", () => {
         reviewSecret: SECRET,
         buttondownApiKey: "bd",
         slackReviewWebhookUrl: INCOMING,
+        slackInviteUrl: INVITE,
       },
       fn
     );
@@ -98,8 +100,17 @@ test.describe("review page", () => {
     expect(added.type).toBeUndefined();
     expect(added.ip_address).toBeUndefined();
     expect(p.body).toContain("mailto:sam@example.com?");
-    expect(p.body).toContain("join.slack.com");
+    expect(p.body).toContain(encodeURIComponent(INVITE));
+    expect(p.body).not.toContain("isn't set");
     expect(JSON.parse(String(calls[1].init?.body)).text).toContain("approved");
+  });
+
+  test("without the invite secret, the reviewer is told to paste the link in", async () => {
+    const token = await signReview({ ...req, newsletter: false }, SECRET);
+    const { fn } = fakeFetch();
+    const p = await actOnReview(token, "approve", { reviewSecret: SECRET }, fn);
+    expect(p.body).toContain("SLACK_INVITE_URL isn't set");
+    expect(p.body).toContain(encodeURIComponent("[invite link]"));
   });
 
   test("deny sends nothing to them, only a note in Slack", async () => {

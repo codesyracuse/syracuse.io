@@ -14,7 +14,6 @@
  * the channel shows what happened. Anyone with the link can use it, so the
  * link should only ever be posted in a private channel.
  */
-import { SLACK_INVITE_URL } from "../../config/links.mjs";
 import { addToButtondown } from "./buttondown";
 import {
   isSlackHook,
@@ -30,6 +29,11 @@ export interface ReviewConfig {
   buttondownApiKey?: string;
   slackReviewWebhookUrl?: string;
   reviewSecret?: string;
+  /**
+   * The Slack invite link for approved requests. A secret, never in the repo,
+   * so it only reaches people who were approved.
+   */
+  slackInviteUrl?: string;
 }
 
 export interface ReviewPage {
@@ -98,13 +102,13 @@ export async function showReview(
 }
 
 /** The invite email, as a link that opens it ready to send. */
-function inviteMailto(email: string): string {
+function inviteMailto(email: string, inviteUrl: string): string {
   const subject = "Your invite to the syracuse.io Slack";
   const body = [
     "Hi,",
     "",
     "Thanks for asking to join the syracuse.io Slack. Here's your invite:",
-    SLACK_INVITE_URL,
+    inviteUrl,
     "",
     "See you there.",
   ].join("\n");
@@ -177,8 +181,16 @@ export async function actOnReview(
       }
     }
     if (r.slack) {
+      const invite = config.slackInviteUrl?.startsWith("https://")
+        ? config.slackInviteUrl
+        : "";
+      if (!invite) {
+        lines.push(
+          "<p>SLACK_INVITE_URL isn't set, so the invite email below has no link. Paste the invite link into it before you send it.</p>"
+        );
+      }
       lines.push(
-        `<p>Slack invites go out by email. <a href="${html(inviteMailto(r.email))}">Open the invite email</a> to send it from your mail app.</p>`
+        `<p>Slack invites go out by email. <a href="${html(inviteMailto(r.email, invite || "[invite link]"))}">Open the invite email</a> to send it from your mail app.</p>`
       );
       notes.push("Slack invite email opened for the reviewer");
     }

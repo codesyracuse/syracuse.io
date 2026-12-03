@@ -9,10 +9,12 @@ async function redirect(
 }
 
 test.describe("Redirects", () => {
-  test("/slack goes to the Slack invite", async ({ request }) => {
+  test("/slack goes to /join, not straight to the invite", async ({
+    request,
+  }) => {
     const { status, location } = await redirect(request, "/slack");
     expect(status).toBe(302);
-    expect(location).toMatch(/^https:\/\/join\.slack\.com\//);
+    expect(location).toMatch(/\/join\?want=slack$/);
   });
 
   test("/email goes to /join", async ({ request }) => {

@@ -22,6 +22,7 @@ function config(): ReviewConfig {
     buttondownApiKey: vars.BUTTONDOWN_API_KEY,
     slackReviewWebhookUrl: vars.SLACK_REVIEW_WEBHOOK_URL,
     reviewSecret: vars.JOIN_REVIEW_SECRET,
+    slackInviteUrl: vars.SLACK_INVITE_URL,
   };
 }
 

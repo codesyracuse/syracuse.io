@@ -4,8 +4,6 @@ export const SITE_URL = "https://syracuse.io";
 /** Meetups have run every month since this (YYYY-MM). */
 export const GROUP_SINCE = "2014-04";
 
-export { SLACK_INVITE_URL } from "../config/links.mjs";
-
 /** Mike's own address, only for the "who can I reach out to" intro on home. */
 export const MIKE_EMAIL = "mike@syracuse.io";
 
