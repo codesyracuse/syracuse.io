@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { hasNextEvent, NOTHING_SCHEDULED } from "./next-event";
 
 const GOOGLE = "**/www.googletagmanager.com/**";
 
@@ -77,6 +78,7 @@ test.describe("Analytics", () => {
   }) => {
     await page.route(GOOGLE, (route) => route.fulfill({ body: "" }));
     await page.goto("/");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     await stayOnPage(page);
     await page.getByRole("link", { name: /^RSVP for / }).click();
     const sent = await events(page);
@@ -110,10 +112,10 @@ test.describe("Analytics", () => {
     expect((await events(page)).map((e) => e.name)).toContain("slack_click");
   });
 
-  test("sponsor_contact fires from /codes with the way they asked about", async ({
+  test("sponsor_contact fires from /sponsor with the way they asked about", async ({
     page,
   }) => {
-    await page.goto("/codes");
+    await page.goto("/sponsor");
     await stayOnPage(page);
     await page.getByRole("link", { name: "ask about this →" }).first().click();
     expect(await events(page)).toContainEqual({

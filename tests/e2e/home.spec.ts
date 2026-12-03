@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { hasNextEvent, NOTHING_SCHEDULED } from "./next-event";
 
 test.describe("Home", () => {
   test("title and headline", async ({ page }) => {
@@ -11,6 +12,7 @@ test.describe("Home", () => {
 
   test("hero leads with the next date and an RSVP button", async ({ page }) => {
     await page.goto("/");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     await expect(page.getByText(/^Next up · /)).toBeVisible();
     const rsvp = page.getByRole("link", {
       name: /^RSVP for [A-Z][a-z]{2} \d+ →$/,
@@ -26,12 +28,27 @@ test.describe("Home", () => {
   test("date and RSVP are above the fold on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     const rsvp = page.getByRole("link", { name: /^RSVP for / });
     const box = await rsvp.boundingBox();
     expect(box!.y + box!.height).toBeLessThanOrEqual(667);
     // The day name is the one place plow appears in the hero.
     const day = page.locator("section#rsvp span.text-plow");
     await expect(day).toHaveText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/);
+  });
+
+  test("with nothing scheduled, the hero shows no date and RSVP goes to the email", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    test.skip(await hasNextEvent(page), "the feed has an upcoming event");
+    await expect(page.getByText(/^Next up · /)).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(
+      page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link", { name: "RSVP" })
+    ).toHaveAttribute("href", "/join?want=email");
   });
 
   test("never says there are no events", async ({ page }) => {
@@ -124,17 +141,23 @@ test.describe("Home", () => {
     ).toHaveAttribute("href", "mailto:mike@syracuse.io");
   });
 
-  test("made possible by lists hosts and links to /codes", async ({ page }) => {
+  test("made possible by lists hosts and links to sponsor and chip in", async ({
+    page,
+  }) => {
     await page.goto("/");
     const section = page.locator("#support");
     await expect(section).toContainText("Commonspace");
     await expect(
-      section.getByRole("link", { name: "support syracuse.io →" })
-    ).toHaveAttribute("href", "/codes");
+      section.getByRole("link", { name: "sponsor →" })
+    ).toHaveAttribute("href", "/sponsor");
+    await expect(
+      section.getByRole("link", { name: "chip in →" })
+    ).toHaveAttribute("href", "/sponsor#chip-in");
   });
 
   test("emits Event JSON-LD for upcoming events", async ({ page }) => {
     await page.goto("/");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     const blocks = await page
       .locator('script[type="application/ld+json"]')
       .allTextContents();
@@ -153,6 +176,7 @@ test.describe("Home", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     await expect(page.getByRole("link", { name: /^RSVP for / })).toBeVisible();
     await context.close();
   });

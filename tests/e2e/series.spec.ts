@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { hasNextEvent, NOTHING_SCHEDULED } from "./next-event";
 
 test.describe("Series page /open-hack", () => {
   test("title and h1 carry the series name, Syracuse and the series type", async ({
@@ -21,6 +22,7 @@ test.describe("Series page /open-hack", () => {
     page,
   }) => {
     await page.goto("/open-hack");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     await expect(page.getByText("Next one")).toBeVisible();
     const rsvp = page.getByRole("link", {
       name: /^RSVP for [A-Z][a-z]{2} \d+ →$/,
@@ -32,6 +34,7 @@ test.describe("Series page /open-hack", () => {
   test("hero and RSVP fit above the fold on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/open-hack");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     const box = await page
       .getByRole("link", { name: /^RSVP for / })
       .boundingBox();
@@ -91,6 +94,7 @@ test.describe("Series page /open-hack", () => {
     page,
   }) => {
     await page.goto("/open-hack");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     const section = page.locator("section", {
       has: page.getByRole("heading", { name: "Coming up" }),
     });
@@ -99,6 +103,22 @@ test.describe("Series page /open-hack", () => {
     expect(await rows.count()).toBeGreaterThanOrEqual(1);
     expect(await rows.count()).toBeLessThanOrEqual(3);
     await expect(rows.first()).toContainText("Commonspace");
+  });
+
+  test("with nothing scheduled, the hero points to the monthly email", async ({
+    page,
+  }) => {
+    await page.goto("/open-hack");
+    test.skip(await hasNextEvent(page), "the feed has an upcoming event");
+    await expect(
+      page.getByText("The next date isn't posted yet.", { exact: false })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "get the monthly email →" })
+    ).toHaveAttribute("href", "/join?want=email");
+    await expect(page.getByRole("heading", { name: "Coming up" })).toHaveCount(
+      0
+    );
   });
 
   test("closing band routes to Slack or the email", async ({ page }) => {
@@ -114,6 +134,7 @@ test.describe("Series page /open-hack", () => {
 
   test("emits Event JSON-LD", async ({ page }) => {
     await page.goto("/open-hack");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     const blocks = await page
       .locator('script[type="application/ld+json"]')
       .allTextContents();

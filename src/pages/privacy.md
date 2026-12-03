@@ -55,6 +55,8 @@ for.
 - [Google Analytics and Google Ads](https://policies.google.com/privacy): visit
   analytics and ad conversion tracking
 - [Buttondown](https://buttondown.com/legal/privacy): the monthly email
+- [Givebutter](https://givebutter.com/privacy): donations, if you give through
+  our Givebutter page
 - [Cloudflare](https://www.cloudflare.com/privacypolicy/): hosting and CDN,
   and Turnstile, which checks that the /join form is filled in by a person
 - [Linear](https://linear.app/privacy): where we review /join requests

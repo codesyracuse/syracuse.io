@@ -9,6 +9,7 @@ export const GET: APIRoute = async () => {
     ...series.map((s) => `/${s.id}`),
     "/join",
     "/codes",
+    "/sponsor",
     "/jobs",
     "/code-of-conduct",
     "/privacy",
