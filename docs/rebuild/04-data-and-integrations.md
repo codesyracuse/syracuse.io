@@ -96,11 +96,11 @@ export const EVENT_FEEDS = [
 
 ## Redirects
 
-`/slack` → current Slack invite URL (set in one config value; use a non-expiring invite). `/email` → `/#email`.
+`/slack` → `/join?want=slack` (Slack requests are reviewed by hand; the invite link lives only in the `SLACK_INVITE_URL` Worker secret). `/email` → `/join?want=email`.
 
 ## Email signup
 
-Inline form on home and in the footer. Provider is `TBD(mike)`; abstract it behind one component with a configurable form action. Double opt-in on. (The existing list was exported from Meetup and has never been mailed; the first send will be a re-permission email, which is outside this repo.)
+Signups go through `/join` (Slack and email checkboxes, two optional questions), which posts to a server-side handler. The page never talks to the email provider directly; the old inline form that posted straight to Buttondown's public endpoint drew bot signups in November 2026 and was removed. Double opt-in on. (The existing list was exported from Meetup and has never been mailed; the first send will be a re-permission email, which is outside this repo.)
 
 ## Analytics and conversion tracking (needed for Google Ad Grants)
 

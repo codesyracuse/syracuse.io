@@ -11,7 +11,7 @@
     "test:ui": "playwright test --ui",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "deploy": "npm run build && wrangler deploy --config dist/client/wrangler.json"
+    "deploy": "npm run build && wrangler deploy --config dist/server/wrangler.json"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.2",

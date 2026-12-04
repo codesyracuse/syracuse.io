@@ -115,7 +115,7 @@ test.describe("Series page /open-hack", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "get the monthly email →" })
-    ).toHaveAttribute("href", "/#email");
+    ).toHaveAttribute("href", "/join?want=email");
     await expect(page.getByRole("heading", { name: "Coming up" })).toHaveCount(
       0
     );
@@ -129,7 +129,7 @@ test.describe("Series page /open-hack", () => {
     ).toHaveAttribute("href", "/slack");
     await expect(
       page.getByRole("link", { name: "get the email" })
-    ).toHaveAttribute("href", "/#email");
+    ).toHaveAttribute("href", "/join?want=email");
   });
 
   test("emits Event JSON-LD", async ({ page }) => {

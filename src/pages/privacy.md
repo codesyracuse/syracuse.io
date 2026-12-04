@@ -5,7 +5,7 @@ description: What syracuse.io collects when you visit, RSVP, join the Slack or s
 layout: ../layouts/ProseLayout.astro
 ---
 
-_Last updated: October 19, 2026_
+_Last updated: December 1, 2026_
 
 syracuse.io is run by CODES (the Coalition of Digital Engagement in Syracuse), a
 501(c)(3) nonprofit. This policy covers syracuse.io and the services we use to
@@ -22,9 +22,12 @@ run it.
   the Google Ads grant that helps people find us. These tools use cookies and
   send Google details such as your IP address, browser, and the pages and
   buttons you use.
-- **Your email address**, if you subscribe to the monthly email. We ask for an
-  address and nothing else. Signing up uses double opt-in: you confirm by email
-  before you are added.
+- **What you send on /join.** Your email address, whether you want the Slack,
+  the email or both, and, if you choose to answer, how you heard about us and
+  your ties to Syracuse. We also record your browser's time zone and the rough
+  location your IP address points to, to keep spammers out. We use your
+  answers to review requests and make introductions. The email uses double
+  opt-in: you confirm by email before you are added.
 
 There are no accounts on this site, and nothing you do here is tied to your
 name.
@@ -54,7 +57,9 @@ for.
 - [Buttondown](https://buttondown.com/legal/privacy): the monthly email
 - [Givebutter](https://givebutter.com/privacy): donations, if you give through
   our Givebutter page
-- [Cloudflare](https://www.cloudflare.com/privacypolicy/): hosting and CDN
+- [Cloudflare](https://www.cloudflare.com/privacypolicy/): hosting and CDN,
+  and Turnstile, which checks that the /join form is filled in by a person
+- [Slack](https://slack.com/trust/privacy/privacy-policy): our community chat, and where we review /join requests
 - [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement):
   the source of this site is public
 

@@ -118,7 +118,7 @@ export async function getNextEvent(
  * the series page when an event has no platform URL.
  */
 export function rsvpUrl(event: SiteEvent): string {
-  if (!event.url) return event.series ? `/${event.series}` : "/#email";
+  if (!event.url) return event.series ? `/${event.series}` : "/join?want=email";
   const url = new URL(event.url);
   url.searchParams.set("utm_source", "syracuse.io");
   url.searchParams.set("utm_medium", "site");

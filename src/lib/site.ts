@@ -4,17 +4,11 @@ export const SITE_URL = "https://syracuse.io";
 /** Meetups have run every month since this (YYYY-MM). */
 export const GROUP_SINCE = "2014-04";
 
-export { SLACK_INVITE_URL } from "../config/links.mjs";
-
 /** Mike's own address, only for the "who can I reach out to" intro on home. */
 export const MIKE_EMAIL = "mike@syracuse.io";
 
 /** The general contact address: footer, sponsors, jobs, ideas. */
 export const CONTACT_EMAIL = "hi@syracuse.io";
-
-/** Buttondown's embed endpoint for the monthly email list. */
-export const EMAIL_FORM_ACTION =
-  "https://buttondown.com/api/emails/embed-subscribe/syracuseio";
 
 /** Prices shown on /sponsor and /jobs. */
 export const PRICES = {

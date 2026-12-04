@@ -48,7 +48,7 @@ test.describe("Home", () => {
       page
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", { name: "RSVP" })
-    ).toHaveAttribute("href", "/#email");
+    ).toHaveAttribute("href", "/join?want=email");
   });
 
   test("never says there are no events", async ({ page }) => {
@@ -86,10 +86,12 @@ test.describe("Home", () => {
     await expect(
       page.getByRole("link", { name: "get an invite" })
     ).toHaveAttribute("href", "/slack");
-    const form = page.locator("form#email");
-    await expect(form.getByLabel("Email address")).toBeVisible();
-    await expect(form.getByRole("button", { name: "sign up" })).toBeVisible();
-    await expect(form.locator("mark.tbd")).toHaveCount(0);
+    // No signup form on home: it goes through /join.
+    await expect(page.locator("form")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "sign up" })).toHaveAttribute(
+      "href",
+      "/join?want=email"
+    );
   });
 
   test("photos section is hidden until there are photos", async ({ page }) => {

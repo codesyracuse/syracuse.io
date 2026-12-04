@@ -14,5 +14,5 @@ export async function hasNextEvent(page: Page): Promise<boolean> {
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "RSVP" })
     .getAttribute("href");
-  return href !== "/#email";
+  return href !== "/join?want=email";
 }

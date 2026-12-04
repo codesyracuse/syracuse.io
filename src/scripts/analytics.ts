@@ -2,7 +2,7 @@
  * GA4 plus a Google Ads conversion tag, loaded once the page has finished
  * loading and never when the visitor sends Do Not Track or Global Privacy
  * Control. Conversion events come from clicks on [data-track] links and from
- * the "syracuse:track" event the email form dispatches.
+ * the "syracuse:track" event the /join form dispatches.
  */
 
 type Params = Record<string, string | undefined>;

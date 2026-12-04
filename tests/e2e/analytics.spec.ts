@@ -124,43 +124,37 @@ test.describe("Analytics", () => {
     });
   });
 
-  test("email_signup fires only after a successful submit", async ({
+  test("join_signup and email_signup fire only after a successful submit", async ({
     page,
   }) => {
-    // Never subscribe anyone for real.
-    await page.route("https://buttondown.com/**", (route) =>
-      route.fulfill({ status: 200, body: "ok" })
-    );
-    await page.goto("/");
-    // Nothing is reported for an invalid submit.
-    await page.getByRole("button", { name: "sign up" }).click();
+    // Never reach the real handler from this test.
+    let posts = 0;
+    await page.route("**/api/join", (route) => {
+      posts++;
+      return route.fulfill({
+        status: 200,
+        json: { ok: true, message: "Thanks! Check your inbox." },
+      });
+    });
+    await page.goto("/join");
+    await page.getByLabel("Email address").fill("someone@example.com");
+    // Nothing is sent or reported without a box ticked.
+    await page.getByRole("button", { name: "join", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Pick the Slack");
+    expect(posts).toBe(0);
     expect((await events(page)).map((e) => e.name)).not.toContain(
       "email_signup"
     );
 
-    await page.getByLabel("Email address").fill("someone@example.com");
-    await page.getByRole("button", { name: "sign up" }).click();
-    await expect(page.getByRole("status")).toContainText("Check your email");
+    await page.getByRole("checkbox", { name: /The email/ }).check();
+    await page.getByRole("button", { name: "join", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Check your inbox");
     const names = (await events(page)).map((e) => e.name);
+    expect(names).toContain("join_signup");
     expect(names).toContain("email_signup");
     expect(await events(page)).toContainEqual({
       name: "conversion",
       params: { send_to: "AW-000000000/email" },
     });
-  });
-});
-
-test.describe("Email form", () => {
-  test("posts natively to the provider's action until JS enhances it", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const form = page.locator("form#email");
-    await expect(form).toHaveAttribute("method", "post");
-    await expect(form).toHaveAttribute(
-      "action",
-      "https://buttondown.com/api/emails/embed-subscribe/syracuseio"
-    );
-    await expect(form.locator('input[name="email"]')).toBeVisible();
   });
 });
