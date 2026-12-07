@@ -32,20 +32,22 @@ Astro 7.4+ backgrounds `astro dev` and `astro preview` on its own when it detect
 
 ### Events
 
-Events come from iCal feeds listed in `src/config/events.ts`; adding Luma later means adding a line there. `src/lib/events/` is the pipeline: `parse.ts` (iCal to events), `dedupe.ts` (same Syracuse calendar day + normalized title, prefer the concrete numeric event id, manual entries win), `series-match.ts` (each series' `match` field), `index.ts` (fetch, merge, enrich, and the helpers pages use), `format.ts` (all date formatting, always `America/New_York`). A dead feed or non-calendar response throws and fails the build, so the previous deploy keeps serving. A live feed with nothing upcoming is normal between runs of a series: the build passes, pages show their nothing-scheduled state, and e2e tests of the next date skip (`hasNextEvent()` in `tests/e2e/next-event.ts`), so CI keeps deploying. Pages never hardcode "Meetup"; the label comes from `PROVIDER_LABELS` by provider. RSVP links go through `rsvpUrl()`, which adds the UTM params.
+Events come from iCal feeds listed in `src/config/events.ts`; adding Luma later means adding a line there. `src/lib/events/` is the pipeline: `parse.ts` (iCal to events), `dedupe.ts` (same Syracuse calendar day + normalized title, prefer the concrete numeric event id, manual entries win), `series-match.ts` (each series' `match` field), `index.ts` (fetch, merge, enrich, and the helpers pages use), `format.ts` (all date formatting, always `America/New_York`). A dead feed or non-calendar response throws and fails the build, so the previous deploy keeps serving. A live feed with nothing upcoming is normal between runs of a series: the build passes, pages show their nothing-scheduled state, and e2e tests of the next date skip (`hasNextEvent()` in `tests/e2e/next-event.ts`), so CI keeps deploying. Pages never hardcode "Meetup"; the label comes from `PROVIDER_LABELS` by provider.
+
+Every upcoming event in an active series gets its own page at `/{series}/{YYYY-MM-DD}` (`src/pages/[series]/[date].astro`), which is what posts, emails and QR codes should link to. Hero buttons, the nav RSVP and event rows link there through `eventLinkAttrs()`, untracked; the page's own "RSVP on …" buttons (`rsvpOptions()`, which adds the UTM params) are the tracked `rsvp_click`. An event with no page links straight to its platform via `rsvpUrl()` and is tracked there. Dedupe keeps one RSVP link per platform from every merged entry, so a manual `events` file with the feed event's exact title and day can add a Luma link (or a `TBD(mike)` placeholder until the listing exists) and a note, its body, shown as "This month" on the page.
 
 Meetup's feed has no `LOCATION`; the venue comes from the event's series.
 
 ### Content (markdown, `src/content/`, schemas in `src/content.config.ts`)
 
-| Collection | One file is                             | Notes                                                              |
-| ---------- | --------------------------------------- | ------------------------------------------------------------------ |
-| `series`   | a meetup series                         | Builds `/{slug}` only when `active: true`. Body is the page prose. |
-| `venues`   | a place we meet                         | Not a directory.                                                   |
-| `sponsors` | a host, event sponsor or annual partner | `start`/`end` windows; expired ones disappear at build.            |
-| `jobs`     | a job                                   | Expires (default posted + 30 days); featured first.                |
-| `photos`   | a photo                                 | Home shows the 4 newest; section hidden when empty.                |
-| `events`   | a manual event                          | Overrides the feed for the same day and title.                     |
+| Collection | One file is                             | Notes                                                                           |
+| ---------- | --------------------------------------- | ------------------------------------------------------------------------------- |
+| `series`   | a meetup series                         | Builds `/{slug}` only when `active: true`. Body is the page prose.              |
+| `venues`   | a place we meet                         | Not a directory.                                                                |
+| `sponsors` | a host, event sponsor or annual partner | `start`/`end` windows; expired ones disappear at build.                         |
+| `jobs`     | a job                                   | Expires (default posted + 30 days); featured first.                             |
+| `photos`   | a photo                                 | Home shows the 4 newest; section hidden when empty.                             |
+| `events`   | a manual event                          | Overrides the feed for the same day and title; can add `rsvp` links and a note. |
 
 Date-only YAML values (`event_date: 2026-10-13`) parse as UTC midnight. Compare them with `calendarDay()` / `localDateKey()` from `lib/events/format.ts`, never as instants.
 

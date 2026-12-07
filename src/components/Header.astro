@@ -4,7 +4,8 @@ import { getActiveJobs } from "../lib/jobs";
 import { cleanPath } from "../lib/site";
 
 interface Props {
-  rsvp: { href: string; series: string; provider?: string };
+  /** Attributes for the RSVP link: an href, plus tracking when it leaves the site. */
+  rsvp: Record<string, string>;
 }
 const { rsvp } = Astro.props;
 
@@ -44,12 +45,6 @@ const links = [
         </a>
       ))
     }
-    <a
-      href={rsvp.href}
-      class="btn btn-primary"
-      data-track="rsvp"
-      data-series={rsvp.series}
-      data-provider={rsvp.provider}>RSVP</a
-    >
+    <a {...rsvp} class="btn btn-primary">RSVP</a>
   </nav>
 </header>

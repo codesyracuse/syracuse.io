@@ -3,6 +3,7 @@ import { EVENT_FEEDS, PROVIDER_LABELS } from "../../config/events";
 import { dedupeEvents } from "./dedupe";
 import { parseIcal } from "./parse";
 import { matchSeries } from "./series-match";
+import { localDateKey } from "./format";
 import type { FeedEvent } from "./types";
 
 export type { FeedEvent } from "./types";
@@ -17,6 +18,10 @@ export interface SiteEvent extends FeedEvent {
   neighborhood?: string;
   /** "Meetup", for "via Meetup". Undefined for manual events. */
   providerLabel?: string;
+  /** This event's own page, "/open-hack/2027-01-12", when its series is active. */
+  pagePath?: string;
+  /** The manual entry that adds a note to this event's page, if any. */
+  noteId?: string;
 }
 
 // Events without a known end are treated as running this long.
@@ -56,6 +61,7 @@ async function loadEvents(): Promise<SiteEvent[]> {
     url: e.data.url,
     provider: "manual",
     series: e.data.series,
+    rsvp: e.data.rsvp,
   }));
 
   const matchers = series.map((s) => ({ slug: s.id, match: s.data.match }));
@@ -76,6 +82,13 @@ async function loadEvents(): Promise<SiteEvent[]> {
         neighborhood: venue?.data.neighborhood,
         providerLabel: PROVIDER_LABELS[event.provider],
         location: event.location ?? venue?.data.name,
+        pagePath:
+          s?.data.active && slug
+            ? `/${slug}/${localDateKey(event.start)}`
+            : undefined,
+        noteId: event.id.startsWith("manual-")
+          ? event.id.slice("manual-".length)
+          : undefined,
       };
     })
     .sort((a, b) => a.start.getTime() - b.start.getTime());
@@ -114,14 +127,50 @@ export async function getNextEvent(
 }
 
 /**
+ * Where an event link should go: the event's own page when it has one (that
+ * page carries the RSVP buttons and their tracking), else straight to its
+ * platform, tracked as an RSVP. Spread onto an <a>.
+ */
+export function eventLinkAttrs(event: SiteEvent): Record<string, string> {
+  if (event.pagePath) return { href: event.pagePath };
+  return {
+    href: rsvpUrl(event),
+    "data-track": "rsvp",
+    "data-series": event.series ?? "community",
+    "data-provider": event.provider,
+  };
+}
+
+/** Each place to RSVP, labelled and tagged for analytics. */
+export function rsvpOptions(event: SiteEvent) {
+  const links = event.rsvp?.length
+    ? event.rsvp
+    : event.url
+      ? [{ provider: event.provider, url: event.url }]
+      : [];
+  return links.map((link) => ({
+    provider: link.provider,
+    label: PROVIDER_LABELS[link.provider] ?? link.provider,
+    pending: link.url.includes("TBD(mike)"),
+    href: link.url.includes("TBD(mike)")
+      ? link.url
+      : tagged(link.url, event.series),
+  }));
+}
+
+function tagged(href: string, series?: string): string {
+  const url = new URL(href);
+  url.searchParams.set("utm_source", "syracuse.io");
+  url.searchParams.set("utm_medium", "site");
+  url.searchParams.set("utm_campaign", series ?? "community");
+  return url.toString();
+}
+
+/**
  * RSVP link on the event's own platform, tagged for analytics. Falls back to
  * the series page when an event has no platform URL.
  */
 export function rsvpUrl(event: SiteEvent): string {
   if (!event.url) return event.series ? `/${event.series}` : "/join?want=email";
-  const url = new URL(event.url);
-  url.searchParams.set("utm_source", "syracuse.io");
-  url.searchParams.set("utm_medium", "site");
-  url.searchParams.set("utm_campaign", event.series ?? "community");
-  return url.toString();
+  return tagged(event.url, event.series);
 }
