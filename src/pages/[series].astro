@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EventRow from "../components/EventRow.astro";
 import SectionHead from "../components/SectionHead.astro";
+import Photo from "../components/Photo.astro";
 import Tbd from "../components/Tbd.astro";
 import { getUpcomingForSeries, rsvpUrl } from "../lib/events";
 import {
@@ -14,6 +15,7 @@ import {
 } from "../lib/events/format";
 import { getActiveSeries } from "../lib/series";
 import { getEventSponsor, getSeriesHosts } from "../lib/sponsors";
+import { getPhotos } from "../lib/photos";
 import { eventJsonLd } from "../lib/seo";
 import { GROUP_SINCE, SITE_URL } from "../lib/site";
 
@@ -29,10 +31,12 @@ const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
 
-const [venues, hosts, upcoming] = await Promise.all([
+const [venues, hosts, upcoming, photos, firstTimePhotos] = await Promise.all([
   getCollection("venues"),
   getSeriesHosts(entry.id),
   getUpcomingForSeries(entry.id),
+  getPhotos(entry.id),
+  getPhotos(`${entry.id}:first-time`),
 ]);
 const venue = venues.find((v) => v.id === data.venue.id)?.data;
 const next = upcoming[0];
@@ -131,6 +135,15 @@ const { first_time: first } = data;
         >
           <Content />
         </div>
+        {
+          photos.length > 0 && (
+            <div class="mt-7 grid gap-x-3 gap-y-5 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]">
+              {photos.map((p) => (
+                <Photo photo={p} />
+              ))}
+            </div>
+          )
+        }
 
         <h2 class="section-title mb-2.5 mt-11">Your first time</h2>
         <dl class="border-t-2 border-ink">
@@ -155,6 +168,11 @@ const { first_time: first } = data;
             ))
           }
         </dl>
+        {
+          firstTimePhotos.map((p) => (
+            <Photo photo={p} width={640} class="mt-7" />
+          ))
+        }
       </div>
 
       <div class="flex flex-[1_1_280px] flex-col gap-6">

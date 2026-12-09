@@ -94,9 +94,21 @@ test.describe("Home", () => {
     );
   });
 
-  test("photos section is hidden until there are photos", async ({ page }) => {
+  test("photos are built images with a dated caption", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("figure")).toHaveCount(0);
+    const figures = page.locator("figure");
+    expect(await figures.count()).toBeGreaterThan(1);
+    for (const figure of await figures.all()) {
+      await expect(figure.locator("img")).toHaveAttribute(
+        "src",
+        /^\/_astro\/.+\.webp$/
+      );
+      await expect(figure.locator("img")).toHaveAttribute("alt", /\S/);
+      // "Jul 2016", so an old photo is never mistaken for last month's.
+      await expect(figure.locator("figcaption")).toContainText(
+        /[A-Z][a-z]{2} 20\d\d/
+      );
+    }
   });
 
   test("CODES popover opens, links to /codes, and closes on Escape", async ({
