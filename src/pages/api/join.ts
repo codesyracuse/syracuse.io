@@ -4,7 +4,8 @@
  *
  * Keys are Worker secrets (`npx wrangler secret put NAME`), never in the page:
  * BUTTONDOWN_API_KEY, SLACK_REVIEW_WEBHOOK_URL, JOIN_REVIEW_SECRET,
- * SLACK_INVITE_URL (read by the review page) and TURNSTILE_SECRET_KEY.
+ * SLACK_INVITE_URL, RESEND_API_KEY and JOIN_EMAIL_FROM (read by the review
+ * page) and TURNSTILE_SECRET_KEY.
  * Locally, put them in .dev.vars (gitignored).
  */
 import type { APIRoute } from "astro";
