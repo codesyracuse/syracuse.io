@@ -72,6 +72,7 @@ const jsonLd = [
   },
 ];
 const photos = await getPhotos("codes");
+const leadPhotos = await getPhotos("codes:lead");
 ---
 
 <BaseLayout
@@ -124,13 +125,9 @@ const photos = await getPhotos("codes");
       </p>
     </div>
     {
-      photos.length > 0 && (
-        <div class="mt-9 grid gap-x-3 gap-y-5 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]">
-          {photos.map((p) => (
-            <Photo photo={p} />
-          ))}
-        </div>
-      )
+      leadPhotos.map((p) => (
+        <Photo photo={p} width={640} class="mt-9 max-w-[40rem]" />
+      ))
     }
   </section>
 
@@ -155,6 +152,15 @@ const photos = await getPhotos("codes");
       </p>
       <p>None of that shows up in a spreadsheet, and it's the whole point.</p>
     </div>
+    {
+      photos.length > 0 && (
+        <div class="mt-9 grid gap-x-3 gap-y-5 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]">
+          {photos.map((p) => (
+            <Photo photo={p} />
+          ))}
+        </div>
+      )
+    }
   </section>
 
   <section class="wrap py-10">

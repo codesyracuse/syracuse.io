@@ -84,7 +84,8 @@ const jobs = defineCollection({
 });
 
 // One photo. `show` says where it appears: "home-lead", "home", "codes",
-// "sponsor", a series id ("open-hack") or "{series}:first-time".
+// "codes:lead", "sponsor", a series id ("open-hack") or
+// "{series}:first-time".
 const photos = defineCollection({
   loader: md("photos"),
   schema: ({ image }) =>
@@ -93,8 +94,8 @@ const photos = defineCollection({
       caption: z.string(),
       alt: z.string(),
       date: z.coerce.date(),
-      // The venue, when we know it. Shown after the month and year.
-      where: z.string().optional(),
+      // The photographer, when it isn't one of ours.
+      credit: z.string().optional(),
       show: z.array(z.string()).default([]),
     }),
 });

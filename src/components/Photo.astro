@@ -18,7 +18,7 @@ const {
   aspect = "aspect-[3/2]",
   class: className,
 } = Astro.props;
-const { src, alt, caption, date, where } = photo.data;
+const { src, alt, caption, date, credit } = photo.data;
 const [w, h] = aspect.match(/\d+/g)!.map(Number);
 ---
 
@@ -35,9 +35,8 @@ const [w, h] = aspect.match(/\d+/g)!.map(Number);
     class:list={[aspect, "w-full rounded-[3px] object-cover"]}
   />
   <figcaption class="mt-2 text-sm text-muted">
-    <span class="font-mono text-xs font-bold text-ink"
-      >{[photoMonth(date), where].filter(Boolean).join(" · ")}</span
-    >
+    <span class="font-mono text-xs font-bold text-ink">{photoMonth(date)}</span>
     <span class="ml-1.5">{caption}</span>
+    {credit && <span class="ml-1.5 whitespace-nowrap">Photo: {credit}</span>}
   </figcaption>
 </figure>
