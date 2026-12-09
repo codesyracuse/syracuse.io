@@ -5,7 +5,7 @@ description: What syracuse.io collects when you visit, RSVP, join the Slack or s
 layout: ../layouts/ProseLayout.astro
 ---
 
-_Last updated: December 1, 2026_
+_Last updated: December 8, 2026_
 
 syracuse.io is run by CODES (the Coalition of Digital Engagement in Syracuse), a
 501(c)(3) nonprofit. This policy covers syracuse.io and the services we use to
@@ -60,6 +60,8 @@ for.
 - [Cloudflare](https://www.cloudflare.com/privacypolicy/): hosting and CDN,
   and Turnstile, which checks that the /join form is filled in by a person
 - [Slack](https://slack.com/trust/privacy/privacy-policy): our community chat, and where we review /join requests
+- [Resend](https://resend.com/legal/privacy-policy): sends the email with your
+  Slack invite once your /join request is approved
 - [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement):
   the source of this site is public
 
