@@ -86,7 +86,10 @@ test.describe("/codes", () => {
     const org = raw
       .map((r) => JSON.parse(r))
       .find((d) => d["@type"] === "NonprofitOrganization");
-    expect(org.alternateName).toBe("CODES");
+    expect(org.alternateName).toContain("CODES");
+    expect(org.sameAs).toContain(
+      "https://www.meetup.com/syracuse-software-development-meetup/"
+    );
     expect(org.nonprofitStatus).toBe("https://schema.org/Nonprofit501c3");
     expect(org.email).toBe("hi@syracuse.io");
     expect(JSON.stringify(org)).not.toContain("TBD(mike)");

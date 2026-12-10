@@ -16,7 +16,7 @@ import {
 } from "../lib/events/format";
 import { getActiveSeries } from "../lib/series";
 import { getEventSponsor, getThanksTo } from "../lib/sponsors";
-import { eventJsonLd } from "../lib/seo";
+import { eventJsonLd, organizationJsonLd, websiteJsonLd } from "../lib/seo";
 import { MIKE_EMAIL } from "../lib/site";
 
 const [upcoming, series, venues, thanksTo, photoEntries] = await Promise.all([
@@ -51,9 +51,11 @@ const heroMeta = next
       .join(" · ")
   : "";
 const when = next && dateParts(next.start);
-const jsonLd = upcoming
-  .slice(0, 5)
-  .map((e) => eventJsonLd(e, "https://syracuse.io/"));
+const jsonLd = [
+  websiteJsonLd(),
+  organizationJsonLd(),
+  ...upcoming.slice(0, 5).map((e) => eventJsonLd(e, "https://syracuse.io/")),
+];
 ---
 
 <BaseLayout
@@ -163,7 +165,8 @@ const jsonLd = upcoming
             Come to a meetup
           </h3>
           <p class="mb-[18px] text-base text-[#dce4e8]">
-            Show up, say hi, bring a laptop or don't.
+            RSVP so we can send you the door code. Say hi, bring a laptop or
+            don't.
           </p>
           {
             next ? (

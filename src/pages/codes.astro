@@ -1,18 +1,17 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SectionHead from "../components/SectionHead.astro";
-import { monthsSinceLabel, sinceLabel } from "../lib/events/format";
+import { sinceLabel } from "../lib/events/format";
+import { organizationJsonLd } from "../lib/seo";
 import {
   COMMUNITY_STATS,
   CONTACT_EMAIL,
   GROUP_SINCE,
   MEETUP_MEMBERS_URL,
-  SITE_URL,
 } from "../lib/site";
 
 const stats = [
-  { label: "meeting every month since", value: sinceLabel(GROUP_SINCE) },
-  { label: "months in a row", value: monthsSinceLabel(GROUP_SINCE) },
+  { label: "meeting monthly since", value: sinceLabel(GROUP_SINCE) },
   {
     label: "Meetup members",
     value: COMMUNITY_STATS.meetupMembers,
@@ -40,7 +39,7 @@ const helpWays = [
     rest: "Libraries, schools, community centers and companies can partner with us on events, workshops or space.",
   },
   {
-    lead: "Just show up and say hi to new people.",
+    lead: "Come to a meetup and say hi to new people.",
     rest: "Honestly the most useful thing.",
   },
 ];
@@ -51,24 +50,7 @@ const board = [
   { name: "Ed Forth", role: "Secretary" },
 ];
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "NonprofitOrganization",
-    name: "Coalition of Digital Engagement in Syracuse",
-    legalName: "Coalition of Digital Engagement in Syracuse, Inc.",
-    alternateName: "CODES",
-    taxID: "85-2136324",
-    foundingDate: "2020-07-01",
-    url: `${SITE_URL}/codes`,
-    description:
-      "CODES serves and grows the technology community in Syracuse, New York, through education, mentoring, and creating economic opportunity. It runs free, recurring meetups and connects people with each other and with local opportunities.",
-    nonprofitStatus: "https://schema.org/Nonprofit501c3",
-    areaServed: { "@type": "City", name: "Syracuse, NY" },
-    email: CONTACT_EMAIL,
-    sameAs: [SITE_URL],
-  },
-];
+const jsonLd = [organizationJsonLd()];
 ---
 
 <BaseLayout
@@ -91,15 +73,18 @@ const jsonLd = [
       education, mentoring and economic opportunity, starting with the monthly
       meetups that keep it connected.
     </p>
+    <p class="mt-3 max-w-[38rem] text-base text-muted-on-ink">
+      syracuse.io is the name the community goes by. CODES is the nonprofit that
+      runs it.
+    </p>
   </section>
 
   <section class="wrap pb-6 pt-14">
     <SectionHead title="How this started" />
     <div class="mt-5 flex max-w-[40rem] flex-col gap-4 text-lg">
       <p>
-        Syracuse developers have met every month since {
-          sinceLabel(GROUP_SINCE)
-        }. For the first six years, it ran the way most local meetups run: a few
+        Syracuse developers have met monthly since {sinceLabel(GROUP_SINCE)}.
+        For the first six years, it ran the way most local meetups run: a few
         people kept showing up, and the organizers paid for the pizza out of
         their own pockets.
       </p>
@@ -112,7 +97,7 @@ const jsonLd = [
       <p>
         We tried bigger things too: a mentorship program, recorded talks during
         the pandemic, and more. Some of it worked for a while. What kept
-        working, every single month, was the simplest part: a night where
+        working, month after month, was the simplest part: a night where
         developers in Central New York can find each other.
       </p>
       <p>
