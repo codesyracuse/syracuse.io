@@ -1,12 +1,17 @@
 import type { APIRoute } from "astro";
+import { getUpcomingEvents } from "../lib/events";
 import { getActiveSeries } from "../lib/series";
 import { SITE_URL } from "../lib/site";
 
 export const GET: APIRoute = async () => {
-  const series = await getActiveSeries();
+  const [series, events] = await Promise.all([
+    getActiveSeries(),
+    getUpcomingEvents(),
+  ]);
   const paths = [
     "/",
     ...series.map((s) => `/${s.id}`),
+    ...events.flatMap((e) => (e.pagePath ? [e.pagePath] : [])),
     "/join",
     "/codes",
     "/sponsor",

@@ -22,9 +22,7 @@ test.describe("Layout", () => {
     await expect(nav.getByRole("link", { name: "RSVP" })).toBeVisible();
   });
 
-  test("RSVP goes to the next event on its platform, tagged for analytics", async ({
-    page,
-  }) => {
+  test("RSVP goes to the next event's page", async ({ page }) => {
     await page.goto("/");
     const rsvp = page
       .getByRole("navigation", { name: "Main" })
@@ -32,7 +30,7 @@ test.describe("Layout", () => {
     // Falls back to the email signup if the feed has nothing scheduled.
     await expect(rsvp).toHaveAttribute(
       "href",
-      /^(\/join\?want=email|https:\/\/www\.meetup\.com\/.+utm_source=syracuse\.io.+utm_campaign=open-hack)/
+      /^(\/join\?want=email|\/open-hack\/\d{4}-\d{2}-\d{2})$/
     );
   });
 

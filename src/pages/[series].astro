@@ -4,7 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import EventRow from "../components/EventRow.astro";
 import SectionHead from "../components/SectionHead.astro";
 import Tbd from "../components/Tbd.astro";
-import { getUpcomingForSeries, rsvpUrl } from "../lib/events";
+import { eventLinkAttrs, getUpcomingForSeries } from "../lib/events";
 import {
   dateParts,
   localDateKey,
@@ -95,10 +95,7 @@ const { first_time: first } = data;
               </div>
             </div>
             <a
-              href={rsvpUrl(next)}
-              data-track="rsvp"
-              data-series={entry.id}
-              data-provider={next.provider}
+              {...eventLinkAttrs(next)}
               class="btn btn-primary min-h-[48px] px-6 py-3.5 text-[15px]"
             >
               RSVP for {monthDay(next.start)} →
