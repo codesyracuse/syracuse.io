@@ -12,7 +12,7 @@ and don't be a bad human being.
 
 ## Code of Conduct
 
-[Syracuse.io](http://syracuse.io) community a harassment free space. We do not tolerate
+[Syracuse.io](https://syracuse.io) community is a harassment free space. We do not tolerate
 harassment of any kind.
 
 Harassment includes:
@@ -37,7 +37,7 @@ Harassment includes:
 ## Reporting
 
 If you are being harassed by a member, notice that someone else is
-being harassed, or have any other concerns, please contact `@mike` or another admin directly via DM. If the person who is harassing you is on the admin team, they will recuse themselves from handling your
+being harassed, or have any other concerns, please contact `@mike` or another admin directly via DM in Slack. If you aren't in the Slack, email [mike@syracuse.io](mailto:mike@syracuse.io). If the person who is harassing you is on the admin team, they will recuse themselves from handling your
 incident. We will respond as promptly as we can.
 
 In order to protect volunteers from abuse and burnout, we reserve

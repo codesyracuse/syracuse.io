@@ -82,11 +82,34 @@ test.describe("Crawling", () => {
     const res = await request.get("/sitemap.xml");
     expect(res.status()).toBe(200);
     const body = await res.text();
-    for (const path of PAGES) {
+    // /jobs is listed only while it has a job; see the next test.
+    for (const path of PAGES.filter((p) => p !== "/jobs")) {
       const loc =
         path === "/" ? "https://syracuse.io/" : `https://syracuse.io${path}`;
       expect(body).toContain(`<loc>${loc}</loc>`);
     }
+  });
+
+  test("sitemap lists /jobs only while there is a job", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const hasJobs =
+      (await page.getByRole("navigation").locator('a[href="/jobs"]').count()) >
+      0;
+    const body = await (await request.get("/sitemap.xml")).text();
+    expect(body.includes("<loc>https://syracuse.io/jobs</loc>")).toBe(hasJobs);
+  });
+
+  test("sitemap dates the pages that change daily, and only those", async ({
+    request,
+  }) => {
+    const body = await (await request.get("/sitemap.xml")).text();
+    expect(body).toMatch(
+      /<loc>https:\/\/syracuse\.io\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/
+    );
+    expect(body).toContain("<url><loc>https://syracuse.io/codes</loc></url>");
   });
 });
 

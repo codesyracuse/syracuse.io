@@ -66,7 +66,9 @@ test.describe("Series page /open-hack", () => {
     ).toBeVisible();
     const dl = page.locator("dl");
     await expect(dl.locator("mark.tbd")).toHaveCount(0);
-    await expect(dl).toContainText("We send a door code the day of.");
+    await expect(dl).toContainText(
+      "RSVP and we'll send you the door code the day of."
+    );
     await expect(dl).toContainText("Usually around 15–20 people");
     await expect(dl).toContainText("Usually pizza");
   });

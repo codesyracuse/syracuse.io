@@ -154,6 +154,18 @@ test.describe("Home", () => {
     ).toHaveAttribute("href", "/sponsor#chip-in");
   });
 
+  test("emits WebSite and Organization JSON-LD", async ({ page }) => {
+    await page.goto("/");
+    const data = (
+      await page.locator('script[type="application/ld+json"]').allTextContents()
+    ).map((b) => JSON.parse(b));
+    const site = data.find((d) => d["@type"] === "WebSite");
+    const org = data.find((d) => d["@type"] === "NonprofitOrganization");
+    expect(site.url).toBe("https://syracuse.io");
+    expect(site.publisher["@id"]).toBe(org["@id"]);
+    expect(org.alternateName).toEqual(["CODES", "syracuse.io"]);
+  });
+
   test("emits Event JSON-LD for upcoming events", async ({ page }) => {
     await page.goto("/");
     test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
