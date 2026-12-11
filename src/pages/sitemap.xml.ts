@@ -1,20 +1,23 @@
 import type { APIRoute } from "astro";
+import { getUpcomingEvents } from "../lib/events";
 import { getActiveJobs } from "../lib/jobs";
 import { localDateKey } from "../lib/events/format";
 import { getActiveSeries } from "../lib/series";
 import { SITE_URL } from "../lib/site";
 
 export const GET: APIRoute = async () => {
-  const [series, jobs] = await Promise.all([
+  const [series, events, jobs] = await Promise.all([
     getActiveSeries(),
+    getUpcomingEvents(),
     getActiveJobs(),
   ]);
-  // Pages that show the next event or current jobs change with each daily
+  // Pages that show event details or current jobs change with each daily
   // build, so they carry today's date. The rest change only by hand and carry
   // none, rather than a date that would be wrong.
   const daily = [
     "/",
     ...series.map((s) => `/${s.id}`),
+    ...events.flatMap((e) => (e.pagePath ? [e.pagePath] : [])),
     // An empty jobs page isn't worth a crawl.
     ...(jobs.length ? ["/jobs"] : []),
   ];

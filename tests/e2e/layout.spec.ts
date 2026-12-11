@@ -22,9 +22,7 @@ test.describe("Layout", () => {
     await expect(nav.getByRole("link", { name: "RSVP" })).toBeVisible();
   });
 
-  test("RSVP goes to the next event on its platform, tagged for analytics", async ({
-    page,
-  }) => {
+  test("RSVP goes to the next event's page", async ({ page }) => {
     await page.goto("/");
     const rsvp = page
       .getByRole("navigation", { name: "Main" })
@@ -32,7 +30,7 @@ test.describe("Layout", () => {
     // Falls back to the email signup if the feed has nothing scheduled.
     await expect(rsvp).toHaveAttribute(
       "href",
-      /^(\/join\?want=email|https:\/\/www\.meetup\.com\/.+utm_source=syracuse\.io.+utm_campaign=open-hack)/
+      /^(\/join\?want=email|\/open-hack\/\d{4}-\d{2}-\d{2})$/
     );
   });
 
@@ -150,5 +148,47 @@ test.describe("Small phones", () => {
     const og = page.locator('meta[property="og:image"]');
     await expect(og).toHaveAttribute("content", "https://syracuse.io/og.png");
     expect((await page.request.get("/og.png")).ok()).toBe(true);
+  });
+});
+
+test.describe("Small screens", () => {
+  test.use({ viewport: { width: 375, height: 700 } });
+
+  test("the nav links fold into a menu that opens and closes", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: "RSVP" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "codes" })).toBeHidden();
+
+    await nav.getByLabel("Menu").click();
+    await expect(nav.getByRole("link", { name: "codes" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "sponsor" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(nav.getByRole("link", { name: "codes" })).toBeHidden();
+  });
+
+  test("the menu opens with JavaScript disabled", async ({ browser }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 375, height: 700 },
+    });
+    const page = await context.newPage();
+    await page.goto("/codes");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.getByLabel("Menu").click();
+    await expect(nav.getByRole("link", { name: "sponsor" })).toBeVisible();
+    await context.close();
+  });
+
+  test("the header fits without scrolling sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 600 });
+    await page.goto("/");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflow).toBe(false);
   });
 });

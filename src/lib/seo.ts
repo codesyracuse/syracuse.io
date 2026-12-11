@@ -78,7 +78,10 @@ export function eventJsonLd(event: SiteEvent, pageUrl: string) {
         addressCountry: "US",
       },
     },
-    url: event.url ?? pageUrl,
+    // The event's own page when it has one; it links to every RSVP option.
+    url: event.pagePath
+      ? `${SITE_URL}${event.pagePath}`
+      : (event.url ?? pageUrl),
     isAccessibleForFree: true,
     organizer: ORGANIZER,
   };

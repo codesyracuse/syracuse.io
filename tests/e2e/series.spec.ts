@@ -18,7 +18,7 @@ test.describe("Series page /open-hack", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   });
 
-  test("hero shows the next date and an RSVP tagged for this series", async ({
+  test("hero shows the next date and an RSVP to that event's page", async ({
     page,
   }) => {
     await page.goto("/open-hack");
@@ -27,8 +27,10 @@ test.describe("Series page /open-hack", () => {
     const rsvp = page.getByRole("link", {
       name: /^RSVP for [A-Z][a-z]{2} \d+ →$/,
     });
-    await expect(rsvp).toHaveAttribute("href", /utm_campaign=open-hack/);
-    await expect(rsvp).toHaveAttribute("data-series", "open-hack");
+    await expect(rsvp).toHaveAttribute(
+      "href",
+      /^\/open-hack\/\d{4}-\d{2}-\d{2}$/
+    );
   });
 
   test("hero and RSVP fit above the fold on a phone", async ({ page }) => {

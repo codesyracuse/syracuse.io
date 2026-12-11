@@ -3,7 +3,8 @@ import Tbd from "./Tbd.astro";
 import { CONTACT_EMAIL } from "../lib/site";
 
 interface Props {
-  rsvp: { href: string; series: string; provider?: string };
+  /** Attributes for the RSVP link: an href, plus tracking when it leaves the site. */
+  rsvp: Record<string, string>;
 }
 const { rsvp } = Astro.props;
 ---
@@ -13,13 +14,7 @@ const { rsvp } = Astro.props;
     class="wrap flex flex-wrap justify-between gap-x-8 gap-y-3.5 pb-10 pt-7 font-mono text-[13px]"
   >
     <div class="flex flex-wrap gap-[18px]">
-      <a
-        href={rsvp.href}
-        class="text-salt hover:text-salt"
-        data-track="rsvp"
-        data-series={rsvp.series}
-        data-provider={rsvp.provider}>rsvp</a
-      >
+      <a {...rsvp} class="text-salt hover:text-salt">rsvp</a>
       <a href="/slack" class="text-salt hover:text-salt" data-track="slack"
         >slack</a
       >

@@ -7,7 +7,7 @@ import SectionHead from "../components/SectionHead.astro";
 import SeriesCard from "../components/SeriesCard.astro";
 import SponsorName from "../components/SponsorName.astro";
 import mikePhoto from "../assets/mike.jpg";
-import { getUpcomingEvents, rsvpUrl } from "../lib/events";
+import { eventLinkAttrs, getUpcomingEvents } from "../lib/events";
 import {
   dateParts,
   localDateKey,
@@ -82,10 +82,7 @@ const jsonLd = [
             </div>
             <div class="flex max-w-[320px] flex-[1_1_260px] flex-col gap-3">
               <a
-                href={rsvpUrl(next)}
-                data-track="rsvp"
-                data-series={next.series ?? "community"}
-                data-provider={next.provider}
+                {...eventLinkAttrs(next)}
                 class="btn btn-primary min-h-[48px] px-5 py-3.5 text-[15px]"
               >
                 RSVP for {monthDay(next.start)} →
@@ -170,13 +167,7 @@ const jsonLd = [
           </p>
           {
             next ? (
-              <a
-                href={rsvpUrl(next)}
-                data-track="rsvp"
-                data-series={next.series ?? "community"}
-                data-provider={next.provider}
-                class="btn btn-light"
-              >
+              <a {...eventLinkAttrs(next)} class="btn btn-light">
                 RSVP
               </a>
             ) : (

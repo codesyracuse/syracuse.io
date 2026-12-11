@@ -1,5 +1,5 @@
 import { localDateKey } from "./format";
-import type { FeedEvent } from "./types";
+import type { FeedEvent, RsvpLink } from "./types";
 
 export function normalizeTitle(title: string): string {
   return title
@@ -23,10 +23,27 @@ function priority(event: FeedEvent): number {
   return (event.provider === "manual" ? 2 : 0) + (hasConcreteId(event) ? 1 : 0);
 }
 
+/** Where an entry says to RSVP: its explicit links, else its own platform URL. */
+function rsvpLinks(event: FeedEvent): RsvpLink[] {
+  if (event.rsvp) return event.rsvp;
+  if (!event.url || event.provider === "manual") return [];
+  return [{ provider: event.provider, url: event.url }];
+}
+
+/** Winner's links first, then any platform the winner doesn't already list. */
+function mergeRsvp(winner: FeedEvent, loser: FeedEvent): RsvpLink[] {
+  const links = [...rsvpLinks(winner)];
+  for (const link of rsvpLinks(loser)) {
+    if (!links.some((l) => l.provider === link.provider)) links.push(link);
+  }
+  return links;
+}
+
 /**
  * Collapse events that share a local calendar day and normalized title,
  * keeping the highest-priority entry (first seen wins ties). Fields the
- * winner lacks are filled from the entries it replaced.
+ * winner lacks are filled from the entries it replaced, and RSVP links from
+ * every platform are kept, one per platform.
  */
 export function dedupeEvents(events: FeedEvent[]): FeedEvent[] {
   const best = new Map<string, FeedEvent>();
@@ -34,7 +51,8 @@ export function dedupeEvents(events: FeedEvent[]): FeedEvent[] {
     const key = `${localDateKey(event.start)}|${normalizeTitle(event.title)}`;
     const current = best.get(key);
     if (!current) {
-      best.set(key, event);
+      const rsvp = rsvpLinks(event);
+      best.set(key, rsvp.length ? { ...event, rsvp } : event);
       continue;
     }
     const [winner, loser] =
@@ -45,6 +63,7 @@ export function dedupeEvents(events: FeedEvent[]): FeedEvent[] {
       location: winner.location ?? loser.location,
       url: winner.url ?? loser.url,
       series: winner.series ?? loser.series,
+      rsvp: mergeRsvp(winner, loser),
     });
   }
   return [...best.values()];

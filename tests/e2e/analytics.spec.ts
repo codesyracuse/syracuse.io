@@ -79,8 +79,11 @@ test.describe("Analytics", () => {
     await page.route(GOOGLE, (route) => route.fulfill({ body: "" }));
     await page.goto("/");
     test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
-    await stayOnPage(page);
+    // The hero goes to the event's page; the RSVP there leaves for Meetup.
     await page.getByRole("link", { name: /^RSVP for / }).click();
+    await expect(page).toHaveURL(/\/open-hack\/\d{4}-\d{2}-\d{2}$/);
+    await stayOnPage(page);
+    await page.getByRole("link", { name: "RSVP on Meetup →" }).click();
     const sent = await events(page);
     expect(sent).toContainEqual({
       name: "rsvp_click",
@@ -95,14 +98,17 @@ test.describe("Analytics", () => {
     });
   });
 
-  test("the nav RSVP button is tracked too", async ({ page }) => {
+  test("links to an event's own page aren't counted as RSVPs", async ({
+    page,
+  }) => {
     await page.goto("/open-hack");
+    test.skip(!(await hasNextEvent(page)), NOTHING_SCHEDULED);
     await stayOnPage(page);
     await page
       .getByRole("navigation", { name: "Main" })
       .getByRole("link", { name: "RSVP" })
       .click();
-    expect((await events(page)).map((e) => e.name)).toContain("rsvp_click");
+    expect((await events(page)).map((e) => e.name)).not.toContain("rsvp_click");
   });
 
   test("slack_click fires for any link to /slack", async ({ page }) => {

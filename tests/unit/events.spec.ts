@@ -43,8 +43,12 @@ const concrete = ev({
 
 test.describe("dedupeEvents", () => {
   test("keeps the concrete event whichever order they arrive in", () => {
-    expect(dedupeEvents([template, concrete])).toEqual([concrete]);
-    expect(dedupeEvents([concrete, template])).toEqual([concrete]);
+    const kept = {
+      ...concrete,
+      rsvp: [{ provider: "meetup", url: concrete.url }],
+    };
+    expect(dedupeEvents([template, concrete])).toEqual([kept]);
+    expect(dedupeEvents([concrete, template])).toEqual([kept]);
   });
 
   test("recognises a concrete event by its URL when the id is opaque", () => {
@@ -91,6 +95,29 @@ test.describe("dedupeEvents", () => {
     expect(kept.provider).toBe("manual");
     // ...but still inherits the feed's RSVP link.
     expect(kept.url).toBe(concrete.url);
+  });
+
+  test("a manual entry can add a Luma RSVP ahead of the feed's Meetup one", () => {
+    const manual = ev({
+      id: "manual-oct",
+      provider: "manual",
+      rsvp: [{ provider: "luma", url: "https://lu.ma/example" }],
+    });
+    const [kept] = dedupeEvents([template, concrete, manual]);
+    expect(kept.rsvp).toEqual([
+      { provider: "luma", url: "https://lu.ma/example" },
+      { provider: "meetup", url: concrete.url },
+    ]);
+  });
+
+  test("keeps one RSVP link per platform", () => {
+    const [kept] = dedupeEvents([template, concrete]);
+    expect(kept.rsvp).toHaveLength(1);
+  });
+
+  test("a single event lists its own platform as the place to RSVP", () => {
+    const [kept] = dedupeEvents([concrete]);
+    expect(kept.rsvp).toEqual([{ provider: "meetup", url: concrete.url }]);
   });
 
   test("fills missing fields from the discarded duplicate", () => {
