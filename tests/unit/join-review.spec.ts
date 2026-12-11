@@ -15,7 +15,7 @@ const req = {
 
 type Call = { url: string; init?: RequestInit };
 
-function fakeFetch(buttondown?: Response) {
+function fakeFetch(buttondown?: Response, resend?: Response) {
   const calls: Call[] = [];
   const fn = (async (url: string | URL | Request, init?: RequestInit) => {
     const u = String(url);
@@ -23,6 +23,8 @@ function fakeFetch(buttondown?: Response) {
     if (u.includes("buttondown"))
       return buttondown ?? new Response("{}", { status: 201 });
     if (u.includes("hooks.slack.com")) return new Response("ok");
+    if (u.includes("api.resend.com"))
+      return resend ?? new Response('{"id":"x"}', { status: 200 });
     throw new Error(`unexpected fetch ${u}`);
   }) as typeof fetch;
   return { fn, calls };
@@ -79,7 +81,100 @@ test.describe("review page", () => {
     expect((await showReview("nope", {})).status).toBe(503);
   });
 
-  test("approve adds the newsletter, offers the invite email and notes it in Slack", async () => {
+  test("approve adds the newsletter, emails the invite through Resend and notes it in Slack", async () => {
+    const token = await signReview(req, SECRET);
+    const { fn, calls } = fakeFetch();
+    const p = await actOnReview(
+      token,
+      "approve",
+      {
+        reviewSecret: SECRET,
+        buttondownApiKey: "bd",
+        slackReviewWebhookUrl: INCOMING,
+        slackInviteUrl: INVITE,
+        resendApiKey: "re_test",
+      },
+      fn
+    );
+    expect(p.status).toBe(200);
+    expect(hosts(calls)).toEqual([
+      "api.buttondown.com",
+      "api.resend.com",
+      "hooks.slack.com",
+    ]);
+    const sent = calls[1];
+    const headers = sent.init?.headers as Record<string, string>;
+    expect(headers.Authorization).toBe("Bearer re_test");
+    expect(headers["Idempotency-Key"]).toMatch(/^[0-9a-f]{64}$/);
+    const email = JSON.parse(String(sent.init?.body));
+    expect(email.to).toEqual(["sam@example.com"]);
+    expect(email.from).toBe("CODE Syracuse <hi@syracuse.io>");
+    expect(email.text).toContain(INVITE);
+    expect(email.html).toBeUndefined();
+    expect(p.body).toContain("Emailed the Slack invite to sam@example.com");
+    expect(p.body).not.toContain("mailto:");
+    const note = JSON.parse(String(calls[2].init?.body)).text;
+    expect(note).toContain("approved");
+    expect(note).toContain("Slack invite emailed");
+  });
+
+  test("a second press sends with the same key, and JOIN_EMAIL_FROM sets the sender", async () => {
+    const token = await signReview({ ...req, newsletter: false }, SECRET);
+    const cfg = {
+      reviewSecret: SECRET,
+      slackInviteUrl: INVITE,
+      resendApiKey: "re_test",
+      emailFrom: "Syracuse Tech <hello@example.org>",
+    };
+    const keys: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const { fn, calls } = fakeFetch();
+      await actOnReview(token, "approve", cfg, fn);
+      const sent = calls.find((c) => c.url.includes("resend"));
+      expect(JSON.parse(String(sent?.init?.body)).from).toBe(cfg.emailFrom);
+      keys.push(
+        (sent?.init?.headers as Record<string, string>)["Idempotency-Key"]
+      );
+    }
+    expect(keys[0]).toBe(keys[1]);
+
+    const other = await signReview(
+      { ...req, email: "kim@example.com" },
+      SECRET
+    );
+    const { fn, calls } = fakeFetch();
+    await actOnReview(other, "approve", cfg, fn);
+    const sent = calls.find((c) => c.url.includes("resend"));
+    expect(
+      (sent?.init?.headers as Record<string, string>)["Idempotency-Key"]
+    ).not.toBe(keys[0]);
+  });
+
+  test("if Resend fails, the reviewer gets the draft and Slack says it wasn't sent", async () => {
+    const token = await signReview({ ...req, newsletter: false }, SECRET);
+    const { fn, calls } = fakeFetch(
+      undefined,
+      new Response('{"message":"domain is not verified"}', { status: 403 })
+    );
+    const p = await actOnReview(
+      token,
+      "approve",
+      {
+        reviewSecret: SECRET,
+        slackReviewWebhookUrl: INCOMING,
+        slackInviteUrl: INVITE,
+        resendApiKey: "re_test",
+      },
+      fn
+    );
+    expect(p.status).toBe(502);
+    expect(p.body).toContain("Resend didn't send");
+    expect(p.body).toContain("mailto:sam@example.com?");
+    const note = JSON.parse(String(calls.at(-1)?.init?.body)).text;
+    expect(note).toContain("FAILED");
+  });
+
+  test("without a Resend key, the reviewer gets the draft and Slack says it wasn't sent", async () => {
     const token = await signReview(req, SECRET);
     const { fn, calls } = fakeFetch();
     const p = await actOnReview(
@@ -101,14 +196,23 @@ test.describe("review page", () => {
     expect(added.ip_address).toBeUndefined();
     expect(p.body).toContain("mailto:sam@example.com?");
     expect(p.body).toContain(encodeURIComponent(INVITE));
-    expect(p.body).not.toContain("isn't set");
-    expect(JSON.parse(String(calls[1].init?.body)).text).toContain("approved");
+    expect(p.body).toContain("RESEND_API_KEY isn't set");
+    expect(p.body).not.toContain("SLACK_INVITE_URL isn't set");
+    const note = JSON.parse(String(calls[1].init?.body)).text;
+    expect(note).toContain("approved");
+    expect(note).toContain("NOT emailed");
   });
 
   test("without the invite secret, the reviewer is told to paste the link in", async () => {
     const token = await signReview({ ...req, newsletter: false }, SECRET);
-    const { fn } = fakeFetch();
-    const p = await actOnReview(token, "approve", { reviewSecret: SECRET }, fn);
+    const { fn, calls } = fakeFetch();
+    const p = await actOnReview(
+      token,
+      "approve",
+      { reviewSecret: SECRET, resendApiKey: "re_test" },
+      fn
+    );
+    expect(calls).toHaveLength(0);
     expect(p.body).toContain("SLACK_INVITE_URL isn't set");
     expect(p.body).toContain(encodeURIComponent("[invite link]"));
   });

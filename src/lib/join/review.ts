@@ -5,16 +5,19 @@
  * Slack's link previews can't act on it. The buttons POST back here.
  *
  * - Approve: someone who asked for the email is added to Buttondown, which
- *   sends its confirmation email. Someone who asked for the Slack gets an
- *   email from the reviewer: the page opens it ready to send, with the invite
- *   link, because Slack only sends invites by itself on Enterprise plans.
+ *   sends its confirmation email. Someone who asked for the Slack is emailed
+ *   the invite link through Resend, because Slack only sends invites by itself
+ *   on Enterprise plans. If Resend isn't set up or the send fails, the page
+ *   offers the reviewer the same email ready to send from their mail app.
  * - Deny: nothing is sent to them.
  *
  * Either way, an incoming webhook gets a short note in the review channel so
- * the channel shows what happened. Anyone with the link can use it, so the
- * link should only ever be posted in a private channel.
+ * the channel shows what happened, including whether the invite was emailed.
+ * Anyone with the link can use it, so the link should only ever be posted in a
+ * private channel.
  */
 import { addToButtondown } from "./buttondown";
+import { DEFAULT_FROM, idempotencyKey, sendWithResend } from "./resend";
 import {
   isSlackHook,
   isWorkflowTrigger,
@@ -34,6 +37,10 @@ export interface ReviewConfig {
    * so it only reaches people who were approved.
    */
   slackInviteUrl?: string;
+  /** Resend API key, for emailing the invite to approved Slack requests. */
+  resendApiKey?: string;
+  /** Who the invite comes from, like `Name <hi@example.com>`. */
+  emailFrom?: string;
 }
 
 export interface ReviewPage {
@@ -101,20 +108,33 @@ export async function showReview(
   };
 }
 
+/** The invite email, the same whether Resend sends it or the reviewer does. */
+export function inviteEmail(inviteUrl: string): {
+  subject: string;
+  text: string;
+} {
+  return {
+    subject: "Your invite to the syracuse.io Slack",
+    text: [
+      "Hi,",
+      "",
+      "Thanks for asking to join the syracuse.io Slack. Here's your invite:",
+      inviteUrl,
+      "",
+      "See you there.",
+      "",
+      "CODE Syracuse",
+      "https://syracuse.io",
+    ].join("\n"),
+  };
+}
+
 /** The invite email, as a link that opens it ready to send. */
 function inviteMailto(email: string, inviteUrl: string): string {
-  const subject = "Your invite to the syracuse.io Slack";
-  const body = [
-    "Hi,",
-    "",
-    "Thanks for asking to join the syracuse.io Slack. Here's your invite:",
-    inviteUrl,
-    "",
-    "See you there.",
-  ].join("\n");
+  const { subject, text } = inviteEmail(inviteUrl);
   // Keep the @ readable: some mail apps don't decode %40 in the address.
   const to = encodeURIComponent(email).replace(/%40/g, "@");
-  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 }
 
 /** What the Approve or Deny button does. */
@@ -184,15 +204,57 @@ export async function actOnReview(
       const invite = config.slackInviteUrl?.startsWith("https://")
         ? config.slackInviteUrl
         : "";
+      let emailed = false;
       if (!invite) {
         lines.push(
-          "<p>SLACK_INVITE_URL isn't set, so the invite email below has no link. Paste the invite link into it before you send it.</p>"
+          "<p>SLACK_INVITE_URL isn't set, so the invite wasn't emailed. The email below has no link: paste the invite link into it before you send it.</p>"
+        );
+        notes.push(
+          "Slack invite NOT emailed (SLACK_INVITE_URL isn't set), send it by hand"
+        );
+      } else if (!config.resendApiKey) {
+        lines.push(
+          "<p>RESEND_API_KEY isn't set, so the invite wasn't emailed. Send it yourself with the link below.</p>"
+        );
+        notes.push(
+          "Slack invite NOT emailed (RESEND_API_KEY isn't set), send it by hand"
+        );
+      } else {
+        const from = config.emailFrom || DEFAULT_FROM;
+        emailed = await sendWithResend(
+          config.resendApiKey,
+          {
+            from,
+            to: r.email,
+            ...inviteEmail(invite),
+            // Same request, sender and link: same key, so a second press within
+            // 24 hours doesn't send a second email. A changed sender or link
+            // gets a new key, since Resend refuses a reused key on a new email.
+            idempotencyKey: await idempotencyKey(
+              "slack-invite",
+              token,
+              from,
+              invite
+            ),
+          },
+          fetchImpl
+        );
+        if (emailed) {
+          lines.push(`<p>Emailed the Slack invite to ${html(r.email)}.</p>`);
+          notes.push("Slack invite emailed");
+        } else {
+          status = 502;
+          lines.push(
+            "<p>Resend didn't send the invite email. Press Approve again in a bit, or send it yourself with the link below.</p>"
+          );
+          notes.push("Slack invite email FAILED to send, send it by hand");
+        }
+      }
+      if (!emailed) {
+        lines.push(
+          `<p><a href="${html(inviteMailto(r.email, invite || "[invite link]"))}">Open the invite email</a> to send it from your mail app.</p>`
         );
       }
-      lines.push(
-        `<p>Slack invites go out by email. <a href="${html(inviteMailto(r.email, invite || "[invite link]"))}">Open the invite email</a> to send it from your mail app.</p>`
-      );
-      notes.push("Slack invite email opened for the reviewer");
     }
     notes.unshift("approved");
   }

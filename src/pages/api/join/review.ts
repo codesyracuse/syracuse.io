@@ -23,6 +23,8 @@ function config(): ReviewConfig {
     slackReviewWebhookUrl: vars.SLACK_REVIEW_WEBHOOK_URL,
     reviewSecret: vars.JOIN_REVIEW_SECRET,
     slackInviteUrl: vars.SLACK_INVITE_URL,
+    resendApiKey: vars.RESEND_API_KEY,
+    emailFrom: vars.JOIN_EMAIL_FROM,
   };
 }
 
