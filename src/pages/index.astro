@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
+import Photo from "../components/Photo.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EventRow from "../components/EventRow.astro";
 import SectionHead from "../components/SectionHead.astro";
@@ -17,15 +18,20 @@ import {
 import { getActiveSeries } from "../lib/series";
 import { getEventSponsor, getThanksTo } from "../lib/sponsors";
 import { eventJsonLd } from "../lib/seo";
+import { getPhotos } from "../lib/photos";
 import { MIKE_EMAIL } from "../lib/site";
 
-const [upcoming, series, venues, thanksTo, photoEntries] = await Promise.all([
-  getUpcomingEvents(),
-  getActiveSeries(),
-  getCollection("venues"),
-  getThanksTo(),
-  getCollection("photos"),
-]);
+const [upcoming, series, venues, thanksTo, leadPhotos, photos] =
+  await Promise.all([
+    getUpcomingEvents(),
+    getActiveSeries(),
+    getCollection("venues"),
+    getThanksTo(),
+    getPhotos("home-lead"),
+    // Oldest to newest, so the row reads as a timeline.
+    getPhotos("home"),
+  ]);
+const leadPhoto = leadPhotos.at(-1);
 
 const next = upcoming[0];
 // The next 3-4 events after the hero's. Hidden when fewer than 2.
@@ -40,10 +46,6 @@ const foodBy = await Promise.all(
 const providers = [
   ...new Set(later.map((e) => e.providerLabel).filter(Boolean)),
 ];
-
-const photos = photoEntries
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 4);
 
 const heroMeta = next
   ? [timeFull(next.start), next.venueName ?? next.location, next.neighborhood]
@@ -112,6 +114,16 @@ const jsonLd = upcoming
       and people who've been shipping for decades. We meet in person every
       month, talk in a local Slack in between, and send one email a month.
     </p>
+    {
+      leadPhoto && (
+        <Photo
+          photo={leadPhoto}
+          width={1000}
+          aspect="aspect-[16/9]"
+          class="mt-10"
+        />
+      )
+    }
   </section>
 
   {
@@ -207,20 +219,10 @@ const jsonLd = upcoming
   {
     photos.length > 0 && (
       <section class="wrap py-16">
-        <div class="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
+        <SectionHead title="Since 2014" />
+        <div class="mt-5 grid gap-x-3 gap-y-6 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
           {photos.map((p) => (
-            <figure class="m-0">
-              <Image
-                src={p.data.src}
-                alt={p.data.alt}
-                width={480}
-                height={320}
-                class="aspect-[3/2] w-full rounded-[3px] object-cover"
-              />
-              <figcaption class="mt-2 font-mono text-xs text-muted">
-                {p.data.caption}
-              </figcaption>
-            </figure>
+            <Photo photo={p} />
           ))}
         </div>
       </section>

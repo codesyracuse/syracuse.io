@@ -1,0 +1,42 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { photoMonth } from "../lib/photos";
+
+interface Props {
+  photo: CollectionEntry<"photos">;
+  /** Rendered width in CSS pixels at its largest; the file is built at 2x. */
+  width?: number;
+  /** Tailwind aspect class for the crop. */
+  aspect?: string;
+  class?: string;
+}
+
+const {
+  photo,
+  width = 480,
+  aspect = "aspect-[3/2]",
+  class: className,
+} = Astro.props;
+const { src, alt, caption, date, credit } = photo.data;
+const [w, h] = aspect.match(/\d+/g)!.map(Number);
+---
+
+<figure class:list={["m-0", className]}>
+  <Image
+    src={src}
+    alt={alt}
+    width={width * 2}
+    height={Math.round((width * 2 * h) / w)}
+    fit="cover"
+    widths={[width, width * 2]}
+    quality={70}
+    sizes={`(min-width: ${width}px) ${width}px, 100vw`}
+    class:list={[aspect, "w-full rounded-[3px] object-cover"]}
+  />
+  <figcaption class="mt-2 text-sm text-muted">
+    <span class="font-mono text-xs font-bold text-ink">{photoMonth(date)}</span>
+    <span class="ml-1.5">{caption}</span>
+    {credit && <span class="ml-1.5 whitespace-nowrap">Photo: {credit}</span>}
+  </figcaption>
+</figure>

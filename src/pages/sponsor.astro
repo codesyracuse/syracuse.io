@@ -2,6 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SectionHead from "../components/SectionHead.astro";
 import SponsorName from "../components/SponsorName.astro";
+import Photo from "../components/Photo.astro";
+import { getPhotos } from "../lib/photos";
 import { getThanksTo } from "../lib/sponsors";
 import { sinceLabel } from "../lib/events/format";
 import {
@@ -13,6 +15,7 @@ import {
 } from "../lib/site";
 
 const partners = await getThanksTo();
+const photos = await getPhotos("sponsor");
 // Fewer than this many and the row gets a "your company here" slot.
 const OPEN_SLOT_BELOW = 3;
 
@@ -88,6 +91,11 @@ const ways = [
         in the room where that happens.
       </p>
     </div>
+    {
+      photos.map((p) => (
+        <Photo photo={p} width={640} class="mt-8 max-w-[40rem]" />
+      ))
+    }
   </section>
 
   <section class="wrap py-10">
