@@ -2,7 +2,7 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Analytics from "../components/Analytics.astro";
-import { getNextEvent, rsvpUrl } from "../lib/events";
+import { eventLinkAttrs, getNextEvent } from "../lib/events";
 import { cleanPath } from "../lib/site";
 import "../styles/global.css";
 
@@ -16,14 +16,10 @@ interface Props {
 }
 const { title, description, canonical, jsonLd = [] } = Astro.props;
 
-// The nav RSVP button goes to the next event, or to the email signup when
-// nothing is scheduled.
+// The nav RSVP button goes to the next event's page, or to the email signup
+// when nothing is scheduled.
 const next = await getNextEvent();
-const rsvp = {
-  href: next ? rsvpUrl(next) : "/join?want=email",
-  series: next?.series ?? "community",
-  provider: next?.provider,
-};
+const rsvp = next ? eventLinkAttrs(next) : { href: "/join?want=email" };
 const canonicalUrl = new URL(
   canonical ?? cleanPath(Astro.url.pathname),
   Astro.site

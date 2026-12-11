@@ -1,5 +1,6 @@
 import { defineCollection, reference, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { PROVIDER_LABELS } from "./config/events";
 
 const md = (base: string) =>
   glob({ pattern: "**/*.{md,mdx}", base: `./src/content/${base}` });
@@ -100,7 +101,9 @@ const photos = defineCollection({
     }),
 });
 
-// Manual additions or overrides for events that aren't on any platform.
+// Manual additions or overrides. Either an event that isn't on any platform,
+// or extras for a feed event on the same day with the same title: more places
+// to RSVP, and a note (the body) shown on the event's page.
 const events = defineCollection({
   loader: md("events"),
   schema: z.object({
@@ -110,6 +113,18 @@ const events = defineCollection({
     location: z.string().optional(),
     url: z.string().url().optional(),
     series: z.string().optional(),
+    // Where to RSVP, primary first. A url of "TBD(mike)" renders as a visible
+    // placeholder until the listing exists.
+    rsvp: z
+      .array(
+        z.object({
+          provider: z
+            .string()
+            .refine((p) => p in PROVIDER_LABELS, "unknown provider"),
+          url: z.union([z.string().url(), z.literal("TBD(mike)")]),
+        })
+      )
+      .optional(),
   }),
 });
 

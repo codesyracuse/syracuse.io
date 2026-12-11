@@ -17,12 +17,11 @@ test.describe("Home", () => {
     const rsvp = page.getByRole("link", {
       name: /^RSVP for [A-Z][a-z]{2} \d+ →$/,
     });
+    // The event's own page, which lists every place to RSVP.
     await expect(rsvp).toHaveAttribute(
       "href",
-      /meetup\.com\/.+utm_source=syracuse\.io&utm_medium=site&utm_campaign=open-hack/
+      /^\/open-hack\/\d{4}-\d{2}-\d{2}$/
     );
-    await expect(rsvp).toHaveAttribute("data-track", "rsvp");
-    await expect(rsvp).toHaveAttribute("data-provider", "meetup");
   });
 
   test("date and RSVP are above the fold on a phone", async ({ page }) => {

@@ -1,6 +1,6 @@
 ---
 import { rowDate, timeShort } from "../lib/events/format";
-import { rsvpUrl, type SiteEvent } from "../lib/events";
+import { eventLinkAttrs, type SiteEvent } from "../lib/events";
 
 interface Props {
   event: SiteEvent;
@@ -21,10 +21,7 @@ const meta = [
 ---
 
 <a
-  href={rsvpUrl(event)}
-  data-track="rsvp"
-  data-series={event.series ?? "community"}
-  data-provider={event.provider}
+  {...eventLinkAttrs(event)}
   class="flex flex-wrap items-center gap-x-7 gap-y-2 border-b border-line py-[18px] text-ink no-underline hover:bg-black/[0.03] hover:text-ink"
 >
   <span class="w-[120px] font-mono text-[15px] font-bold tabular-nums"
