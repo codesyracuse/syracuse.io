@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+// The e2e build reads made-up roles from tests/fixtures/jobs.ts.
+
 test.describe("/jobs", () => {
   test("intro, Slack link and the promoted-listing line always render", async ({
     page,
@@ -34,25 +36,71 @@ test.describe("/jobs", () => {
     await expect(page.getByText(/no (open )?(jobs|roles)/i)).toHaveCount(0);
   });
 
-  test("nav and open roles agree: jobs link only when there are roles", async ({
+  test("lists curated roles, nearby first, then worth the drive", async ({
     page,
   }) => {
     await page.goto("/jobs");
-    const roles = page.getByRole("heading", { name: "Open roles" });
-    const navLink = page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "jobs" });
-    if ((await roles.count()) === 0) {
-      await expect(navLink).toHaveCount(0);
-    } else {
-      await expect(navLink).toHaveCount(1);
-      // Promoted roles are listed first.
-      const labels = await page
-        .locator("main li a")
-        .evaluateAll((as) =>
-          as.map((a) => a.textContent?.includes("Promoted") ?? false)
-        );
-      expect([...labels].sort((a, b) => Number(b) - Number(a))).toEqual(labels);
-    }
+    await expect(
+      page.getByText("4 roles at 4 employers · checked weekly")
+    ).toBeVisible();
+
+    const nearby = page.locator("section", {
+      has: page.getByRole("heading", { name: "Around Syracuse" }),
+    });
+    const titles = await nearby.locator("[data-job] .text-lg").allInnerTexts();
+    // Promoted first, then newest.
+    expect(titles).toEqual([
+      "Senior Software Engineer",
+      "Software Engineer, Platform",
+      "Software Engineer II (Payments, Billing)",
+    ]);
+    await expect(nearby.locator("[data-job]").first()).toContainText(
+      "Promoted"
+    );
+    await expect(nearby.locator("[data-job]").nth(1)).toContainText("New");
+    await expect(nearby.locator("[data-job]").nth(2)).toContainText(
+      "Erie Canal Data · Liverpool, NY · remote"
+    );
+
+    const drive = page.locator("section", {
+      has: page.getByRole("heading", { name: "Worth the drive" }),
+    });
+    await expect(drive.locator("[data-job]")).toHaveCount(1);
+    // An unknown work mode is left off.
+    await expect(drive.locator("[data-job]")).toContainText(
+      "Mohawk Valley Systems · Rome, NY"
+    );
+    await expect(drive.locator("[data-job]")).not.toContainText("unknown");
+
+    // Aged-out rows and rows without a web link never render.
+    await expect(page.getByText("Old Listing Co")).toHaveCount(0);
+    await expect(page.getByText("Broken Co")).toHaveCount(0);
+  });
+
+  test("each role links out to its posting and is tracked", async ({
+    page,
+  }) => {
+    await page.goto("/jobs");
+    const link = page.locator("[data-job] a").first();
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://example.com/jobs/robotics-senior"
+    );
+    await expect(link).toHaveAttribute("data-track", "job_click");
+    await expect(link).toHaveAttribute("data-company", "Example Robotics");
+    await expect(link).toHaveAttribute("rel", "sponsored noopener");
+    await expect(page.locator("[data-job] a").nth(1)).toHaveAttribute(
+      "rel",
+      "noopener"
+    );
+  });
+
+  test("the nav links to jobs when there are roles", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link", { name: "jobs" })
+    ).toHaveCount(1);
   });
 });

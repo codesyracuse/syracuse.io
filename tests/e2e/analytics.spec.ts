@@ -130,6 +130,16 @@ test.describe("Analytics", () => {
     });
   });
 
+  test("job_click fires from /jobs with the company", async ({ page }) => {
+    await page.goto("/jobs");
+    await stayOnPage(page);
+    await page.locator("[data-job] a").first().click();
+    expect(await events(page)).toContainEqual({
+      name: "job_click",
+      params: expect.objectContaining({ company: "Example Robotics" }),
+    });
+  });
+
   test("join_signup and email_signup fire only after a successful submit", async ({
     page,
   }) => {

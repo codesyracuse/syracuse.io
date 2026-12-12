@@ -1,16 +1,45 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getActiveJobs } from "../lib/jobs";
+import { getActiveJobs, type Job } from "../lib/jobs";
 import { dateOnlyLabel } from "../lib/events/format";
 import { MIKE_EMAIL } from "../lib/site";
 
 const jobs = await getActiveJobs();
+const nearby = jobs.filter((j) => !j.data.long_distance);
+const drive = jobs.filter((j) => j.data.long_distance);
+const employers = new Set(jobs.map((j) => j.data.company)).size;
+
+const groups: { id: string; title: string; note: string; jobs: Job[] }[] = [
+  {
+    id: "jobs-nearby",
+    title: "Around Syracuse",
+    note: "Onondaga County and a short drive out",
+    jobs: nearby,
+  },
+  {
+    id: "jobs-drive",
+    title: "Worth the drive",
+    note: "Rome, Utica and Ithaca, when the role is strong",
+    jobs: drive,
+  },
+].filter((g) => g.jobs.length > 0);
+
+const MODE_LABELS: Record<string, string> = {
+  onsite: "on-site",
+  hybrid: "hybrid",
+  remote: "remote",
+};
+// "new" for a week after a role is added; the site rebuilds daily.
+const NEW_MS = 7 * 86_400_000;
+const now = Date.now();
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promoted listing - syracuse.io")}`;
 ---
 
 <BaseLayout
-  title="Syracuse tech jobs · syracuse.io"
-  description="Software and tech roles at Syracuse-area employers, from the syracuse.io community."
+  title="Syracuse software engineering jobs · syracuse.io"
+  description="Hand-picked software engineering jobs at Syracuse and Central New York employers, checked every week. No recruiters."
 >
   <section slot="hero" class="wrap pb-12 pt-8">
     <h1
@@ -19,14 +48,19 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
       Jobs
     </h1>
     <p class="mt-3 font-mono text-[15px] text-muted-on-ink">
-      software and tech roles in Syracuse
+      {
+        jobs.length > 0
+          ? `${plural(jobs.length, "role")} at ${plural(employers, "employer")} · checked weekly`
+          : "software engineering roles in Central New York"
+      }
     </p>
   </section>
 
   <section class="wrap pb-6 pt-14">
     <p class="max-w-[40rem] text-xl leading-normal">
-      Software and tech roles at Syracuse-area employers. Locals post for free
-      in our Slack's #jobs channel.
+      Software engineering roles at Central New York employers, picked by hand
+      and checked every week. No recruiters. Locals post for free in our Slack's
+      #jobs channel.
     </p>
     <p class="mt-4">
       <a href="/slack" data-track="slack" class="font-mono text-sm font-bold"
@@ -36,43 +70,67 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
   </section>
 
   {
-    jobs.length > 0 && (
-      <section class="wrap pb-10 pt-6">
-        <h2 class="section-title border-b-2 border-ink pb-2.5">Open roles</h2>
+    groups.map((group) => (
+      <section class="wrap pb-6 pt-6" aria-labelledby={group.id}>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-ink pb-2.5">
+          <h2 id={group.id} class="section-title">
+            {group.title}
+          </h2>
+          <span class="font-mono text-[13px] text-muted">{group.note}</span>
+        </div>
         <ul class="m-0 list-none p-0">
-          {jobs.map(({ data }) => (
-            <li class="border-b border-line">
+          {group.jobs.map(({ data }) => (
+            <li class="border-b border-line" data-job>
               <a
                 href={data.url}
-                rel={data.featured ? "sponsored noopener" : "noopener"}
-                class="flex flex-wrap items-center gap-x-7 gap-y-2 py-[18px] text-ink no-underline hover:bg-black/[0.03] hover:text-ink"
+                rel={data.promoted ? "sponsored noopener" : "noopener"}
+                data-track="job_click"
+                data-company={data.company}
+                class="group flex flex-wrap items-center gap-x-7 gap-y-2 py-[18px] text-ink no-underline hover:bg-black/[0.03] hover:text-ink"
               >
-                <span class="flex-[1_1_300px]">
-                  <span class="block text-lg font-bold">{data.title}</span>
-                  <span class="block font-mono text-[13px] text-muted">
+                <span class="flex-[1_1_320px]">
+                  <span class="block text-lg font-bold leading-snug">
+                    {data.title}
+                  </span>
+                  <span class="mt-0.5 block font-mono text-[13px] text-muted">
                     {data.company} · {data.location}
+                    {MODE_LABELS[data.work_mode] &&
+                      ` · ${MODE_LABELS[data.work_mode]}`}
                   </span>
                 </span>
-                {data.featured && (
+                {data.promoted && (
                   <span class="rounded-[3px] border border-steel px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-steel">
                     Promoted
                   </span>
                 )}
+                {!data.promoted && now - data.added.getTime() < NEW_MS && (
+                  <span class="rounded-[3px] border border-brick px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-brick">
+                    New
+                  </span>
+                )}
                 <span class="font-mono text-[13px] text-muted">
-                  posted {dateOnlyLabel(data.posted)}
+                  added {dateOnlyLabel(data.added)}
                 </span>
-                <span class="font-mono text-[13px] font-bold text-brick">
-                  view →
+                <span class="font-mono text-[13px] font-bold text-brick group-hover:underline">
+                  apply →
                 </span>
               </a>
             </li>
           ))}
         </ul>
       </section>
-    )
+    ))
   }
 
   <section class="wrap pb-16 pt-8">
+    {
+      jobs.length > 0 && (
+        <p class="mb-3 max-w-[40rem] text-base text-muted">
+          Each listing links to the original posting. Spot one that's filled, or
+          know a good role we missed? Tell us in #jobs.
+        </p>
+      )
+    }
     <p class="text-base">
       Interested in a promoted listing?{" "}
       <a

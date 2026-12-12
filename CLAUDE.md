@@ -28,7 +28,7 @@ Astro 7.4+ backgrounds `astro dev` and `astro preview` on its own when it detect
 
 ### Rendering
 
-`output: "static"`, prerendered in workerd (the adapter default) with the `nodejs_compat` flag in `wrangler.jsonc`, which the iCal parser needs. Images are optimized at build time (`imageService: "compile"`). Don't switch to `prerenderEnvironment: "node"`: it splits dev across two runtimes and breaks the `/_image` endpoint (`Could not import cloudflare:workers`). A daily CI run rebuilds and deploys so the next event, expiring jobs and expiring sponsors stay current without commits. URLs have no trailing slash or extension (`build.format: "file"`); use `cleanPath()` from `src/lib/site.ts` on `Astro.url.pathname`, which includes `.html` at build time.
+`output: "static"`, prerendered in workerd (the adapter default) with the `nodejs_compat` flag in `wrangler.jsonc`, which the iCal parser needs. Images are optimized at build time (`imageService: "compile"`). Don't switch to `prerenderEnvironment: "node"`: it splits dev across two runtimes and breaks the `/_image` endpoint (`Could not import cloudflare:workers`). A daily CI run rebuilds and deploys so the next event, the job board and expiring sponsors stay current without commits. URLs have no trailing slash or extension (`build.format: "file"`); use `cleanPath()` from `src/lib/site.ts` on `Astro.url.pathname`, which includes `.html` at build time.
 
 ### Events
 
@@ -45,7 +45,6 @@ Meetup's feed has no `LOCATION`; the venue comes from the event's series.
 | `series`   | a meetup series                         | Builds `/{slug}` only when `active: true`. Body is the page prose.              |
 | `venues`   | a place we meet                         | Not a directory.                                                                |
 | `sponsors` | a host, event sponsor or annual partner | `start`/`end` windows; expired ones disappear at build.                         |
-| `jobs`     | a job                                   | Expires (default posted + 30 days); featured first.                             |
 | `photos`   | a photo                                 | Home shows the 4 newest; section hidden when empty.                             |
 | `events`   | a manual event                          | Overrides the feed for the same day and title; can add `rsvp` links and a note. |
 
@@ -53,13 +52,17 @@ Date-only YAML values (`event_date: 2026-10-13`) parse as UTC midnight. Compare 
 
 Anything with nothing to show renders nothing (no "0 jobs", no empty sections). Jobs is hidden from the nav when no job is active.
 
+### Jobs (not in this repo)
+
+Job listings are never committed. The `jobs` collection's loader (`src/lib/jobs-source.ts`) reads a CSV at build time from `JOBS_CSV_URL`: the "publish to web" CSV of the curated tab of the jobs spreadsheet, with columns `title, company, location, work_mode, url, added, long_distance, promoted` (`added` is `YYYY-MM-DD`; the yes/no columns take `yes`). Curation happens in the spreadsheet; the site shows every row that tab returns. Rows missing a required field, or whose `url` isn't http(s), are skipped; a missing column, an HTML answer or a failed fetch fails the build, so the previous deploy keeps serving. Unset, there are no jobs. A role drops off 60 days after `added` as a safety net; promoted roles come first, then newest. `/jobs` groups roles into "Around Syracuse" and "Worth the drive" (`long_distance`). In CI `JOBS_CSV_URL` is a repository variable passed to production and preview builds; the e2e build uses made-up roles from `tests/fixtures/jobs.ts`. Parsing is in `src/lib/jobs-csv.ts` with unit tests.
+
 ### Placeholders (`TBD(mike)`)
 
 Facts only Mike can supply render as a visible placeholder via `<Tbd value label />` (or the literal string `TBD(mike)` in content and `src/lib/site.ts`). `src/integrations/build-guard.mjs` runs after every build: it always fails on an incomplete HTML page, and with `STRICT_TBD=1` it fails if any `TBD(mike)` remains. CI sets `STRICT_TBD=1` only for the production deploy, so previews can carry placeholders but production cannot.
 
 ### Analytics
 
-`src/scripts/analytics.ts` loads GA4 and the Google Ads tag only when `PUBLIC_GA_MEASUREMENT_ID` / `PUBLIC_ADS_ID` are set at build time, after page load, and never when Do Not Track or Global Privacy Control is on. Conversions are `rsvp_click`, `slack_click`, `email_signup`, `sponsor_contact`, fired from `data-track` attributes (and any link to `/slack`). Ads labels come from `PUBLIC_ADS_CONVERSIONS`, JSON like `{"rsvp_click":"AW-123/abc"}`. In CI all three are GitHub repository variables, passed only to the production build. `src/scripts/join-form.ts` submits the /join form and dispatches `syracuse:track` (`join_signup`, plus `email_signup` when the email box is ticked). Keep `/privacy` in sync with whatever is loaded.
+`src/scripts/analytics.ts` loads GA4 and the Google Ads tag only when `PUBLIC_GA_MEASUREMENT_ID` / `PUBLIC_ADS_ID` are set at build time, after page load, and never when Do Not Track or Global Privacy Control is on. Conversions are `rsvp_click`, `slack_click`, `email_signup`, `sponsor_contact`, fired from `data-track` attributes (and any link to `/slack`); `job_click` (with `company`) is a plain GA event from `/jobs`. Ads labels come from `PUBLIC_ADS_CONVERSIONS`, JSON like `{"rsvp_click":"AW-123/abc"}`. In CI all three are GitHub repository variables, passed only to the production build. `src/scripts/join-form.ts` submits the /join form and dispatches `syracuse:track` (`join_signup`, plus `email_signup` when the email box is ticked). Keep `/privacy` in sync with whatever is loaded.
 
 ### /join
 
@@ -86,4 +89,4 @@ Tailwind 3 with color tokens as CSS variables in `src/styles/global.css` (`salt`
 
 - **A series:** add `src/content/series/{slug}.md` (copy `open-hack.md`) and, if it meets somewhere new, a `venues` file. Set `match` so feed events are assigned to it. It gets its own page at `/{slug}` and a card on home.
 - **A host or sponsor:** add `src/content/sponsors/{slug}.md`; set `kind`, and `event_date` for an event sponsor.
-- **A job:** add `src/content/jobs/{slug}.md` with `title`, `company`, `location`, `url`, `posted`, `featured`.
+- **A job:** add it to the jobs spreadsheet and include it in the curated tab; the next daily build picks it up. Never add job data to this repo.

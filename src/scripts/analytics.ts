@@ -59,6 +59,8 @@ function eventFor(link: HTMLAnchorElement): [string, Params] | undefined {
       return ["slack_click"];
     case "sponsor_contact":
       return ["sponsor_contact", { way: link.dataset.way }];
+    case "job_click":
+      return ["job_click", { company: link.dataset.company }];
   }
   // Any other link to /slack still counts.
   if (link.origin === location.origin && link.pathname === "/slack") {
