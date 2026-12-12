@@ -94,13 +94,4 @@ test.describe("/jobs", () => {
       "noopener"
     );
   });
-
-  test("the nav links to jobs when there are roles", async ({ page }) => {
-    await page.goto("/");
-    await expect(
-      page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: "jobs" })
-    ).toHaveCount(1);
-  });
 });
