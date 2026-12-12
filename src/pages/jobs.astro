@@ -2,21 +2,15 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getActiveJobs } from "../lib/jobs";
 import { dateOnlyLabel } from "../lib/events/format";
-import { CONTACT_EMAIL, PRICES } from "../lib/site";
+import { MIKE_EMAIL } from "../lib/site";
 
 const jobs = await getActiveJobs();
-const employerMail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Featured job - syracuse.io")}`;
-const included = [
-  "A listing on this site",
-  "A place in the monthly email",
-  "Pinned in #jobs on the Slack",
-  "A mention at the next meetup",
-];
+const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promoted listing - syracuse.io")}`;
 ---
 
 <BaseLayout
   title="Syracuse tech jobs · syracuse.io"
-  description="Software and tech roles at Syracuse-area employers, from the syracuse.io community. Employers can feature a role on the site, in the monthly email, and at our next meetup."
+  description="Software and tech roles at Syracuse-area employers, from the syracuse.io community."
 >
   <section slot="hero" class="wrap pb-12 pt-8">
     <h1
@@ -32,8 +26,7 @@ const included = [
   <section class="wrap pb-6 pt-14">
     <p class="max-w-[40rem] text-xl leading-normal">
       Software and tech roles at Syracuse-area employers. Locals post for free
-      in our Slack's #jobs channel; employers can feature a role here, in the
-      monthly email, and at our next meetup.
+      in our Slack's #jobs channel.
     </p>
     <p class="mt-4">
       <a href="/slack" data-track="slack" class="font-mono text-sm font-bold"
@@ -62,7 +55,7 @@ const included = [
                 </span>
                 {data.featured && (
                   <span class="rounded-[3px] border border-steel px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-steel">
-                    Featured
+                    Promoted
                   </span>
                 )}
                 <span class="font-mono text-[13px] text-muted">
@@ -80,25 +73,14 @@ const included = [
   }
 
   <section class="wrap pb-16 pt-8">
-    <div class="card max-w-[44rem] p-7">
-      <h2 class="mb-3 text-[22px] font-extrabold">
-        Hiring in Syracuse? Feature a role.
-      </h2>
-      <p class="mb-2 text-base">A featured role includes:</p>
-      <ul class="m-0 mb-4 flex list-disc flex-col gap-1 pl-5 text-base">
-        {included.map((item) => <li>{item}</li>)}
-      </ul>
-      <div
-        class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4"
+    <p class="text-base">
+      Interested in a promoted listing?{" "}
+      <a
+        href={promotedMail}
+        data-track="sponsor_contact"
+        data-way="promoted listing"
+        class="font-bold">email {MIKE_EMAIL}</a
       >
-        <span class="font-mono text-sm font-bold">{PRICES.featuredJob}</span>
-        <a
-          href={employerMail}
-          data-track="sponsor_contact"
-          data-way="featured job"
-          class="btn btn-primary">feature a role</a
-        >
-      </div>
-    </div>
+    </p>
   </section>
 </BaseLayout>

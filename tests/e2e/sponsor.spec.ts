@@ -22,14 +22,13 @@ test.describe("/sponsor", () => {
     ]);
   });
 
-  test("four tiers, each linkable, with what you give, get and pay", async ({
+  test("three tiers, each linkable, with what you give, get and pay", async ({
     page,
   }) => {
     await page.goto("/sponsor");
     for (const [id, name, price] of [
       ["host", "Host", "In-kind"],
       ["event-sponsor", "Event sponsor", "$200 a meetup"],
-      ["featured-job", "Featured job", "$99 for 30 days"],
       ["annual-partner", "Annual partner", "$1,500 a year"],
     ]) {
       const card = page.locator(`#${id}`);
@@ -49,7 +48,7 @@ test.describe("/sponsor", () => {
   test("every contact link goes to hi@ and is tracked", async ({ page }) => {
     await page.goto("/sponsor");
     const links = page.locator('main a[href^="mailto:"]');
-    expect(await links.count()).toBe(5);
+    expect(await links.count()).toBe(4);
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute("data-track", "sponsor_contact");
       await expect(link).toHaveAttribute(

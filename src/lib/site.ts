@@ -4,15 +4,14 @@ export const SITE_URL = "https://syracuse.io";
 /** Meetups have run monthly since this (YYYY-MM). */
 export const GROUP_SINCE = "2014-04";
 
-/** Mike's own address, only for the "who can I reach out to" intro on home. */
+/** Mike's own address: the "who can I reach out to" intro on home, and promoted job listings. */
 export const MIKE_EMAIL = "mike@syracuse.io";
 
 /** The general contact address: footer, sponsors, jobs, ideas. */
 export const CONTACT_EMAIL = "hi@syracuse.io";
 
-/** Prices shown on /sponsor and /jobs. */
+/** Prices shown on /sponsor. */
 export const PRICES = {
-  featuredJob: "$99 for 30 days",
   eventSponsor: "$200 a meetup",
   annualPartner: "$1,500 a year",
 };
