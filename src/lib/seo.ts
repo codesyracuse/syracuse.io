@@ -1,11 +1,56 @@
-import { SITE_URL } from "./site";
+import {
+  CONTACT_EMAIL,
+  DONATE_URL,
+  GITHUB_URL,
+  MEETUP_GROUP_URL,
+  SITE_NAME,
+  SITE_URL,
+} from "./site";
 import type { SiteEvent } from "./events";
+
+/** One id for the nonprofit, so every page's structured data names the same thing. */
+const ORG_ID = `${SITE_URL}/codes#organization`;
 
 const ORGANIZER = {
   "@type": "Organization",
+  "@id": ORG_ID,
   name: "CODES (Coalition of Digital Engagement in Syracuse)",
   url: `${SITE_URL}/codes`,
 };
+
+/** schema.org NonprofitOrganization for CODES, on home and /codes. */
+export function organizationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "NonprofitOrganization",
+    "@id": ORG_ID,
+    name: "Coalition of Digital Engagement in Syracuse",
+    legalName: "Coalition of Digital Engagement in Syracuse, Inc.",
+    alternateName: ["CODES", SITE_NAME],
+    taxID: "85-2136324",
+    foundingDate: "2020-07-01",
+    url: `${SITE_URL}/codes`,
+    logo: `${SITE_URL}/apple-touch-icon.png`,
+    description:
+      "CODES serves and grows the technology community in Syracuse, New York, through education, mentoring, and creating economic opportunity. It runs free, recurring meetups and connects people with each other and with local opportunities.",
+    nonprofitStatus: "https://schema.org/Nonprofit501c3",
+    areaServed: { "@type": "City", name: "Syracuse, NY" },
+    email: CONTACT_EMAIL,
+    sameAs: [SITE_URL, MEETUP_GROUP_URL, GITHUB_URL, DONATE_URL],
+  };
+}
+
+/** schema.org WebSite for the home page, published by CODES. */
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    description: "Developer meetups in Syracuse, NY.",
+    publisher: { "@id": ORG_ID },
+  };
+}
 
 /** schema.org Event for an upcoming meetup. */
 export function eventJsonLd(event: SiteEvent, pageUrl: string) {

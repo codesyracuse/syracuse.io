@@ -25,7 +25,7 @@ export default defineConfig({
     "/support": { status: 301, destination: "/sponsor" },
     "/about": { status: 301, destination: "/codes" },
     // Pages from earlier versions of the site.
-    "/groups": { status: 301, destination: "/" },
+    "/groups": { status: 301, destination: "/#series" },
     "/community": { status: 301, destination: "/" },
     "/resources": { status: 301, destination: "/" },
     "/start": { status: 301, destination: "/" },

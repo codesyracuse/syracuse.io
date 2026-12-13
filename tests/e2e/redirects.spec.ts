@@ -35,14 +35,25 @@ test.describe("Redirects", () => {
     expect(location).toMatch(/\/sponsor$/);
   });
 
-  for (const from of [
-    "/groups",
-    "/groups/open-hack",
-    "/groups/open-hack/",
-    "/community",
-    "/resources",
-    "/start",
-  ]) {
+  for (const from of ["/groups/open-hack", "/groups/open-hack/"]) {
+    test(`${from} (linked from old Meetup events) goes to /open-hack`, async ({
+      request,
+    }) => {
+      const { status, location } = await redirect(request, from);
+      expect(status).toBe(301);
+      expect(location).toMatch(/\/open-hack$/);
+    });
+  }
+
+  for (const from of ["/groups", "/groups/some-old-group"]) {
+    test(`${from} goes to the list of meetups`, async ({ request }) => {
+      const { status, location } = await redirect(request, from);
+      expect(status).toBe(301);
+      expect(location).toMatch(/\/#series$/);
+    });
+  }
+
+  for (const from of ["/community", "/resources", "/start"]) {
     test(`old page ${from} goes to home`, async ({ request }) => {
       const { status, location } = await redirect(request, from);
       expect(status).toBe(301);

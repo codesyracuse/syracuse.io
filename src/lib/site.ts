@@ -1,7 +1,7 @@
 export const SITE_NAME = "syracuse.io";
 export const SITE_URL = "https://syracuse.io";
 
-/** Meetups have run every month since this (YYYY-MM). */
+/** Meetups have run monthly since this (YYYY-MM). */
 export const GROUP_SINCE = "2014-04";
 
 /** Mike's own address, only for the "who can I reach out to" intro on home. */
@@ -28,8 +28,10 @@ export const COMMUNITY_STATS = {
   slackMembers: "750+",
 };
 
-export const MEETUP_MEMBERS_URL =
-  "https://www.meetup.com/syracuse-software-development-meetup/members/";
+export const MEETUP_GROUP_URL =
+  "https://www.meetup.com/syracuse-software-development-meetup/";
+export const MEETUP_MEMBERS_URL = `${MEETUP_GROUP_URL}members/`;
+export const GITHUB_URL = "https://github.com/codesyracuse";
 
 export const TIME_ZONE = "America/New_York";
 

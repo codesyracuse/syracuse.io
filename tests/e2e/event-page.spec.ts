@@ -36,7 +36,9 @@ test.describe("Event page /open-hack/{date}", () => {
       .getByRole("link", { name: /^RSVP for / })
       .getAttribute("href");
     await page.goto(href!);
-    await expect(page.locator("dl")).toContainText("We send a door code");
+    await expect(page.locator("dl")).toContainText(
+      "RSVP and we'll send you the door code"
+    );
     await expect(page.locator(".card", { hasText: "Where" })).toContainText(
       "351 S Warren St, Suite 200, Syracuse, NY 13202"
     );

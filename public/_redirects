@@ -1,4 +1,6 @@
 # Wildcard rules from earlier versions of the site. Exact-path redirects live
 # in astro.config.mjs; the Cloudflare adapter appends them to this file.
-/groups/*  /      301
+/groups/open-hack   /open-hack  301
+/groups/open-hack/  /open-hack  301
+/groups/*           /#series    301
 /jobs/*    /jobs  301
