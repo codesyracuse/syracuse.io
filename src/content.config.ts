@@ -1,6 +1,8 @@
 import { defineCollection, reference, z } from "astro:content";
 import { glob } from "astro/loaders";
 import { PROVIDER_LABELS } from "./config/events";
+import { WORK_MODES } from "./lib/jobs-csv";
+import { loadJobRows } from "./lib/jobs-source";
 
 const md = (base: string) =>
   glob({ pattern: "**/*.{md,mdx}", base: `./src/content/${base}` });
@@ -64,23 +66,26 @@ const sponsors = defineCollection({
     }),
 });
 
+// Rows come from the curated tab of the jobs spreadsheet at build time (see
+// lib/jobs-source.ts); none are kept in this repo.
 const jobs = defineCollection({
-  loader: md("jobs"),
+  loader: async () => (await loadJobRows()).map((job) => ({ ...job })),
   schema: z
     .object({
       title: z.string(),
       company: z.string(),
       location: z.string(),
+      work_mode: z.enum(WORK_MODES).default("unknown"),
       url: z.string().url(),
-      posted: z.coerce.date(),
-      expires: z.coerce.date().optional(),
-      featured: z.boolean().default(false),
-      source: z.enum(["slack", "direct"]).default("direct"),
+      added: z.coerce.date(),
+      long_distance: z.boolean().default(false),
+      promoted: z.boolean().default(false),
     })
     .transform((job) => ({
       ...job,
-      // Default expiry: 30 days after posting.
-      expires: job.expires ?? new Date(job.posted.getTime() + 30 * 86_400_000),
+      // A safety net if the weekly check stops: a role drops off 60 days
+      // after it was added unless the sheet re-adds it.
+      expires: new Date(job.added.getTime() + 60 * 86_400_000),
     })),
 });
 

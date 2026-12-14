@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { writeJobsFixture } from "./tests/fixtures/jobs";
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -48,6 +49,8 @@ export default defineConfig({
     // Dummy IDs switch the tracker on so its events can be tested; tests block
     // the request to Google.
     env: {
+      // Made-up roles, so the board renders without the real sheet.
+      JOBS_CSV_URL: writeJobsFixture(),
       PUBLIC_GA_MEASUREMENT_ID: "G-TEST000000",
       PUBLIC_ADS_ID: "AW-000000000",
       PUBLIC_ADS_CONVERSIONS: JSON.stringify({

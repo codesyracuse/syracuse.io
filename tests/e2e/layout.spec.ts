@@ -34,15 +34,15 @@ test.describe("Layout", () => {
     );
   });
 
-  test("jobs is hidden from the nav when there are no active jobs", async ({
-    page,
-  }) => {
+  // The e2e build always has the fixture's roles (tests/fixtures/jobs.ts), so
+  // this checks the link shows; Header.astro drops it when there are none.
+  test("jobs is in the nav when there are active jobs", async ({ page }) => {
     await page.goto("/");
     await expect(
       page
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", { name: "jobs" })
-    ).toHaveCount(0);
+    ).toHaveAttribute("href", "/jobs");
   });
 
   test("footer links and run-by line", async ({ page }) => {

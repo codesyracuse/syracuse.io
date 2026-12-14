@@ -61,7 +61,7 @@ expires: 2026-10-31      # required; default posted + 30d
 featured: true           # paid
 source: slack            # slack | direct
 ```
-Phase 1 is manual: Mike adds files (mirroring good #jobs posts with the poster's OK, plus paid featured roles). Expired jobs are excluded at build. If zero active jobs remain, hide Jobs from the nav and home.
+Superseded: jobs now come from a curated spreadsheet tab at build time and are never committed; see CLAUDE.md. Phase 1 was manual: Mike adds files (mirroring good #jobs posts with the poster's OK, plus paid featured roles). Expired jobs are excluded at build. If zero active jobs remain, hide Jobs from the nav and home.
 
 Later (not v1): a Stripe Payment Link for featured posts, and possibly a Slack workflow that drafts a job file as a PR.
 

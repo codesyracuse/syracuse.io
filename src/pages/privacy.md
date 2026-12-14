@@ -5,7 +5,7 @@ description: What syracuse.io collects when you visit, RSVP, join the Slack or s
 layout: ../layouts/ProseLayout.astro
 ---
 
-_Last updated: December 8, 2026_
+_Last updated: December 12, 2026_
 
 syracuse.io is run by CODES (the Coalition of Digital Engagement in Syracuse), a
 501(c)(3) nonprofit. This policy covers syracuse.io and the services we use to
@@ -17,8 +17,8 @@ run it.
   browser, page requested) for security and reliability.
 - **Analytics and ad conversion data.** We use Google Analytics and Google Ads
   conversion tracking. They count visits and record when someone clicks an RSVP
-  link, joins the Slack, signs up for the monthly email, or contacts us about
-  supporting the meetups. We use that to see what is working and to report on
+  link or a job listing, joins the Slack, signs up for the monthly email, or
+  contacts us about supporting the meetups. We use that to see what is working and to report on
   the Google Ads grant that helps people find us. These tools use cookies and
   send Google details such as your IP address, browser, and the pages and
   buttons you use.
