@@ -45,7 +45,7 @@ Meetup's feed has no `LOCATION`; the venue comes from the event's series.
 | `series`   | a meetup series                         | Builds `/{slug}` only when `active: true`. Body is the page prose.              |
 | `venues`   | a place we meet                         | Not a directory.                                                                |
 | `sponsors` | a host, event sponsor or annual partner | `start`/`end` windows; expired ones disappear at build.                         |
-| `photos`   | a photo                                 | Home shows the 4 newest; section hidden when empty.                             |
+| `photos`   | a photo                                 | `show` lists where it appears; captions always carry month + year.              |
 | `events`   | a manual event                          | Overrides the feed for the same day and title; can add `rsvp` links and a note. |
 
 Date-only YAML values (`event_date: 2026-10-13`) parse as UTC midnight. Compare them with `calendarDay()` / `localDateKey()` from `lib/events/format.ts`, never as instants.
