@@ -33,6 +33,9 @@ const MODE_LABELS: Record<string, string> = {
 const NEW_MS = 7 * 86_400_000;
 const now = Date.now();
 
+// Points people to #jobs (members only) rather than to anyone's inbox.
+const contactLine = (handle: string) =>
+  `Community contact: happy to chat about this role. Ask ${handle ? `${handle} ` : ""}in #jobs.`;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promoted listing - syracuse.io")}`;
 ---
@@ -97,6 +100,14 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
                     {MODE_LABELS[data.work_mode] &&
                       ` · ${MODE_LABELS[data.work_mode]}`}
                   </span>
+                  {data.community_contact && (
+                    <span
+                      class="mt-1.5 block font-mono text-[13px] text-steel"
+                      data-contact
+                    >
+                      {contactLine(data.contact_handle)}
+                    </span>
+                  )}
                 </span>
                 {data.promoted && (
                   <span class="rounded-[3px] border border-steel px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-steel">

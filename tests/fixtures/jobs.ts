@@ -22,6 +22,7 @@ export function writeJobsFixture(
       "added",
       "long_distance",
       "promoted",
+      "community_contact",
     ],
     [
       "Senior Software Engineer",
@@ -32,6 +33,7 @@ export function writeJobsFixture(
       day(20),
       "no",
       "yes",
+      "",
     ],
     [
       "Software Engineer, Platform",
@@ -42,6 +44,7 @@ export function writeJobsFixture(
       day(2),
       "no",
       "",
+      "@saltcity-dev",
     ],
     [
       "Software Engineer II (Payments, Billing)",
@@ -52,6 +55,7 @@ export function writeJobsFixture(
       day(15),
       "no",
       "",
+      "yes",
     ],
     [
       "Embedded Software Engineer",
@@ -62,6 +66,7 @@ export function writeJobsFixture(
       day(10),
       "yes",
       "",
+      "someone@example.com",
     ],
     [
       "Software Engineer (stale)",
@@ -72,6 +77,7 @@ export function writeJobsFixture(
       day(70),
       "no",
       "",
+      "",
     ],
     [
       "Software Engineer (bad link)",
@@ -81,6 +87,7 @@ export function writeJobsFixture(
       "javascript:alert(1)",
       day(1),
       "no",
+      "",
       "",
     ],
   ];
