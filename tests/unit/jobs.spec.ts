@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { selectActiveJobs } from "../../src/lib/jobs-select";
-import { parseCsv, rowsToJobs, MAX_JOBS } from "../../src/lib/jobs-csv";
+import {
+  parseCsv,
+  rowsToJobs,
+  contactFrom,
+  MAX_JOBS,
+} from "../../src/lib/jobs-csv";
 import { dateOnlyLabel } from "../../src/lib/events/format";
 
 const NOW = new Date("2026-10-19T15:00:00Z"); // Mon Oct 19, 11am in Syracuse
@@ -99,6 +104,26 @@ test.describe("rowsToJobs", () => {
       promoted: true,
     });
     expect(j.id).toMatch(/^job-[0-9a-z]+$/);
+    // No community_contact column: no contact.
+    expect(j).toMatchObject({ community_contact: false, contact_handle: "" });
+  });
+
+  test("reads the optional community_contact column", () => {
+    const jobs = rowsToJobs(
+      parseCsv(
+        [
+          `${HEADER},community_contact`,
+          "SE,Acme,Syracuse,onsite,https://example.com/1,2026-12-08,no,,@dev-person",
+          "SE,Acme,Syracuse,onsite,https://example.com/2,2026-12-08,no,,yes",
+          "SE,Acme,Syracuse,onsite,https://example.com/3,2026-12-08,no,,",
+        ].join("\n")
+      )
+    );
+    expect(jobs.map((j) => [j.community_contact, j.contact_handle])).toEqual([
+      [true, "@dev-person"],
+      [true, ""],
+      [false, ""],
+    ]);
   });
 
   test("defaults: unknown work mode, not long distance, not promoted", () => {
@@ -147,6 +172,43 @@ test.describe("rowsToJobs", () => {
         `SE,Acme,Syracuse,onsite,https://example.com/${i},2026-12-08,no,`
     );
     expect(() => rowsToJobs(rows(...many))).toThrow(/over/);
+  });
+});
+
+test.describe("contactFrom", () => {
+  test("blank or no means no contact", () => {
+    for (const v of [undefined, "", "  ", "no", "N", "false", "0", "-"]) {
+      expect(contactFrom(v)).toEqual({
+        community_contact: false,
+        contact_handle: "",
+      });
+    }
+  });
+
+  test("yes points people to #jobs without a handle", () => {
+    expect(contactFrom("Yes")).toEqual({
+      community_contact: true,
+      contact_handle: "",
+    });
+  });
+
+  test("a Slack handle is shown with one @", () => {
+    expect(contactFrom("@dev.person").contact_handle).toBe("@dev.person");
+    expect(contactFrom("dev_person").contact_handle).toBe("@dev_person");
+  });
+
+  test("names, emails and links never reach the page", () => {
+    for (const v of [
+      "Some Person",
+      "someone@example.com",
+      "https://www.linkedin.com/in/someone",
+      "<b>hi</b>",
+    ]) {
+      expect(contactFrom(v)).toEqual({
+        community_contact: true,
+        contact_handle: "",
+      });
+    }
   });
 });
 

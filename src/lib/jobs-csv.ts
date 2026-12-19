@@ -17,6 +17,10 @@ export interface JobRow {
   added: string;
   long_distance: boolean;
   promoted: boolean;
+  /** A community member is happy to chat about the role. */
+  community_contact: boolean;
+  /** Their Slack handle ("@name"), or "" to point people to #jobs. */
+  contact_handle: string;
 }
 
 const REQUIRED = ["title", "company", "location", "url", "added"] as const;
@@ -70,6 +74,29 @@ export function parseCsv(text: string): string[][] {
 
 const yes = (v: string | undefined) =>
   ["yes", "y", "true", "1", "x"].includes((v ?? "").trim().toLowerCase());
+
+const no = (v: string) =>
+  ["", "no", "n", "false", "0", "-"].includes(v.trim().toLowerCase());
+
+/**
+ * The community_contact cell: blank or "no" for none, "yes" for "ask in
+ * #jobs", or a Slack handle. Anything else (a full name, an email address, a
+ * link) still counts as a contact but shows no handle, so only a Slack
+ * handle ever reaches the page.
+ */
+export function contactFrom(value: string | undefined): {
+  community_contact: boolean;
+  contact_handle: string;
+} {
+  const v = (value ?? "").trim();
+  if (no(v)) return { community_contact: false, contact_handle: "" };
+  if (yes(v)) return { community_contact: true, contact_handle: "" };
+  const handle = /^@?([a-z0-9][a-z0-9._-]{0,79})$/i.exec(v);
+  return {
+    community_contact: true,
+    contact_handle: handle ? `@${handle[1]}` : "",
+  };
+}
 
 /** A stable id from the listing URL, so a row keeps its id when edited. */
 function idFor(url: string): string {
@@ -126,6 +153,7 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
         : "unknown",
       long_distance: yes(col(r, "long_distance")),
       promoted: yes(col(r, "promoted")),
+      ...contactFrom(col(r, "community_contact")),
     });
   }
   if (jobs.length > MAX_JOBS) {

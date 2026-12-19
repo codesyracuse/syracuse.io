@@ -72,6 +72,20 @@ test.describe("/jobs", () => {
     );
     await expect(drive.locator("[data-job]")).not.toContainText("unknown");
 
+    // Community contacts: a handle, a plain "yes", and nothing on the rest.
+    await expect(nearby.locator("[data-contact]")).toHaveText([
+      "Community contact: happy to chat about this role. Ask @saltcity-dev in #jobs.",
+      "Community contact: happy to chat about this role. Ask in #jobs.",
+    ]);
+    await expect(
+      nearby.locator("[data-job]").first().locator("[data-contact]")
+    ).toHaveCount(0);
+    // A value that isn't a Slack handle (here an email) shows no handle.
+    await expect(drive.locator("[data-contact]")).toHaveText(
+      "Community contact: happy to chat about this role. Ask in #jobs."
+    );
+    await expect(page.getByText("someone@example.com")).toHaveCount(0);
+
     // Aged-out rows and rows without a web link never render.
     await expect(page.getByText("Old Listing Co")).toHaveCount(0);
     await expect(page.getByText("Broken Co")).toHaveCount(0);
