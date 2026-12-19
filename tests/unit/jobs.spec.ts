@@ -119,9 +119,7 @@ test.describe("rowsToJobs", () => {
         ].join("\n")
       )
     );
-    expect(
-      jobs.map((j) => [j.community_contact, j.contact_handle])
-    ).toEqual([
+    expect(jobs.map((j) => [j.community_contact, j.contact_handle])).toEqual([
       [true, "@dev-person"],
       [true, ""],
       [false, ""],
