@@ -2,6 +2,8 @@
 import { getActiveSeries } from "../lib/series";
 import { getActiveJobs } from "../lib/jobs";
 import { cleanPath } from "../lib/site";
+import lockup from "../../docs/brand/logos/syracuseio-lockup-dark.svg";
+import lockupPrint from "../../docs/brand/logos/syracuseio-lockup-light.svg";
 
 interface Props {
   /** Attributes for the RSVP link: an href, plus tracking when it leaves the site. */
@@ -17,17 +19,32 @@ const path = cleanPath(Astro.url.pathname);
 const links = [
   { href: meetupsHref, label: "meetups", show: true },
   { href: "/jobs", label: "jobs", show: jobs.length > 0 },
-  { href: "/codes", label: "codes", show: true },
+  { href: "/codes", label: "about", show: true },
   { href: "/sponsor", label: "sponsor", show: true },
 ].filter((l) => l.show);
 ---
 
 <header class="wrap flex items-center justify-between gap-x-6 py-4">
-  <a
-    href="/"
-    class="font-mono text-[19px] font-bold text-salt no-underline hover:text-salt"
-    >syracuse<span class="text-plow">.io</span></a
-  >
+  <a href="/" class="flex-none text-cream hover:text-cream">
+    <img
+      src={lockup.src}
+      width={lockup.width}
+      height={lockup.height}
+      alt="syracuse.io"
+      class="logo-on-dark h-9 w-auto sm:h-10"
+    />
+    {
+      /* The sponsor packet prints on white, where the dark lockup disappears. */
+    }
+    <img
+      src={lockupPrint.src}
+      width={lockupPrint.width}
+      height={lockupPrint.height}
+      alt=""
+      loading="lazy"
+      class="logo-print hidden h-10 w-auto"
+    />
+  </a>
   <nav
     aria-label="Main"
     class="flex items-center gap-x-3 font-mono text-[13px] sm:gap-x-[22px]"
@@ -38,7 +55,7 @@ const links = [
           <a
             href={l.href}
             aria-current={path === l.href ? "page" : undefined}
-            class="py-2 text-salt no-underline hover:text-salt hover:underline aria-[current=page]:underline"
+            class="py-2 text-cream no-underline hover:text-cream hover:underline aria-[current=page]:underline"
           >
             {l.label}
           </a>
@@ -52,7 +69,7 @@ const links = [
     <details id="nav-menu" class="group relative sm:hidden">
       <summary
         aria-label="Menu"
-        class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-[3px] border border-muted-on-ink text-salt [&::-webkit-details-marker]:hidden"
+        class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-[3px] border border-cream/40 text-cream [&::-webkit-details-marker]:hidden"
       >
         <svg
           viewBox="0 0 24 24"
@@ -69,14 +86,14 @@ const links = [
         </svg>
       </summary>
       <div
-        class="absolute right-0 top-full z-20 mt-2 flex min-w-[180px] flex-col rounded-[3px] border border-muted-on-ink bg-ink py-1.5"
+        class="absolute right-0 top-full z-20 mt-2 flex min-w-[180px] flex-col rounded-[3px] border border-cream/40 bg-espresso py-1.5"
       >
         {
           links.map((l) => (
             <a
               href={l.href}
               aria-current={path === l.href ? "page" : undefined}
-              class="px-4 py-3 text-[15px] text-salt no-underline hover:text-salt hover:underline aria-[current=page]:underline"
+              class="px-4 py-3 text-[15px] text-cream no-underline hover:text-cream hover:underline aria-[current=page]:underline"
             >
               {l.label}
             </a>

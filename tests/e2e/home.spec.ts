@@ -31,8 +31,8 @@ test.describe("Home", () => {
     const rsvp = page.getByRole("link", { name: /^RSVP for / });
     const box = await rsvp.boundingBox();
     expect(box!.y + box!.height).toBeLessThanOrEqual(667);
-    // The day name is the one place plow appears in the hero.
-    const day = page.locator("section#rsvp span.text-plow");
+    // The day name is the one place amber appears in the hero.
+    const day = page.locator("section#rsvp span.text-amber");
     await expect(day).toHaveText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/);
   });
 
@@ -110,13 +110,13 @@ test.describe("Home", () => {
     }
   });
 
-  test("CODES popover opens, links to /codes, and closes on Escape", async ({
+  test("CODE Syracuse popover opens, links to /codes, and closes on Escape", async ({
     page,
   }) => {
     await page.goto("/");
     const pop = page.locator("#codes-pop");
     await expect(pop).toBeHidden();
-    await page.getByRole("button", { name: "CODES" }).click();
+    await page.getByRole("button", { name: "CODE Syracuse" }).click();
     await expect(pop).toBeVisible();
     await expect(pop).toContainText("501(c)(3) nonprofit");
     await expect(
@@ -126,9 +126,9 @@ test.describe("Home", () => {
     await expect(pop).toBeHidden();
   });
 
-  test("CODES popover closes on outside click", async ({ page }) => {
+  test("CODE Syracuse popover closes on outside click", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "CODES" }).click();
+    await page.getByRole("button", { name: "CODE Syracuse" }).click();
     await expect(page.locator("#codes-pop")).toBeVisible();
     await page.mouse.click(5, 5);
     await expect(page.locator("#codes-pop")).toBeHidden();
@@ -175,7 +175,11 @@ test.describe("Home", () => {
     const org = data.find((d) => d["@type"] === "NonprofitOrganization");
     expect(site.url).toBe("https://syracuse.io");
     expect(site.publisher["@id"]).toBe(org["@id"]);
-    expect(org.alternateName).toEqual(["CODES", "syracuse.io"]);
+    expect(org.alternateName).toEqual([
+      "CODE Syracuse",
+      "CODES",
+      "syracuse.io",
+    ]);
   });
 
   test("emits Event JSON-LD for upcoming events", async ({ page }) => {

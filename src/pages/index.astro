@@ -69,16 +69,16 @@ const jsonLd = [
     {
       next && when && (
         <>
-          <div class="eyebrow text-muted-on-ink">
+          <div class="eyebrow text-cream/70">
             Next up · {next.seriesName ?? "Community event"}
           </div>
           <div class="mt-3.5 flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
             <div class="flex-[999_1_460px]">
-              <div class="text-[clamp(64px,11vw,132px)] font-extrabold uppercase tabular-nums leading-[0.9] tracking-[-0.03em]">
-                <span class="text-plow">{when.weekday}</span> {when.month}{" "}
+              <div class="date-display text-[clamp(48px,13.5vw,104px)]">
+                <span class="text-amber">{when.weekday}</span> {when.month}{" "}
                 {when.day}
               </div>
-              <div class="mt-[18px] font-mono text-[15px] text-muted-on-ink">
+              <div class="mt-[18px] font-mono text-[15px] text-cream/70">
                 {heroMeta}
               </div>
             </div>
@@ -102,7 +102,7 @@ const jsonLd = [
     <h1
       class:list={[
         "max-w-[22ch] text-[clamp(26px,3.4vw,38px)] font-extrabold leading-[1.12] tracking-[-0.01em]",
-        next && "mt-12 border-t border-[#3a423e] pt-6",
+        next && "mt-12 border-t border-cream/20 pt-6",
       ]}
     >
       Syracuse's developer community. Every month since April 2014.
@@ -160,20 +160,18 @@ const jsonLd = [
     )
   }
 
-  <section class="bg-steel text-salt">
+  <section class="bg-brown text-cream">
     <div class="wrap pb-16 pt-14">
       <h2 class="section-title mb-8">Three ways in</h2>
       <div
         class="grid gap-9 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]"
       >
         <div>
-          <div class="font-mono text-xs tracking-[0.14em] text-[#c9d6de]">
-            01
-          </div>
+          <div class="font-mono text-xs tracking-[0.14em] text-amber">01</div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Come to a meetup
           </h3>
-          <p class="mb-[18px] text-base text-[#dce4e8]">
+          <p class="mb-[18px] text-base text-cream/80">
             RSVP so we can send you the door code. Say hi, bring a laptop or
             don't.
           </p>
@@ -190,13 +188,11 @@ const jsonLd = [
           }
         </div>
         <div>
-          <div class="font-mono text-xs tracking-[0.14em] text-[#c9d6de]">
-            02
-          </div>
+          <div class="font-mono text-xs tracking-[0.14em] text-amber">02</div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Join the Slack
           </h3>
-          <p class="mb-[18px] text-base text-[#dce4e8]">
+          <p class="mb-[18px] text-base text-cream/80">
             Ask questions, find people, see local jobs.
           </p>
           <a href="/slack" data-track="slack" class="btn btn-outline-light"
@@ -204,13 +200,11 @@ const jsonLd = [
           >
         </div>
         <div>
-          <div class="font-mono text-xs tracking-[0.14em] text-[#c9d6de]">
-            03
-          </div>
+          <div class="font-mono text-xs tracking-[0.14em] text-amber">03</div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Get the email
           </h3>
-          <p class="mb-[18px] text-base text-[#dce4e8]">
+          <p class="mb-[18px] text-base text-cream/80">
             Upcoming meetups and local jobs.
           </p>
           <a href="/join?want=email" class="btn btn-outline-light">sign up</a>
@@ -252,20 +246,20 @@ const jsonLd = [
           <button
             type="button"
             popovertarget="codes-pop"
-            class="cursor-pointer border-0 border-b-2 border-dotted border-brick bg-transparent p-0 font-[inherit] font-bold text-brick"
-            >CODES</button
+            class="cursor-pointer border-0 border-b-2 border-dotted border-rust bg-transparent p-0 font-[inherit] font-bold text-rust"
+            >CODE Syracuse</button
           ><span
             id="codes-pop"
             popover
-            class="m-auto max-w-[300px] rounded bg-ink px-[18px] py-4 text-[15px] leading-[1.45] text-salt shadow-[4px_4px_0_var(--steel)]"
+            class="m-auto max-w-[300px] rounded bg-espresso px-[18px] py-4 text-[15px] leading-[1.45] text-cream shadow-[4px_4px_0_var(--cs-ember)]"
           >
             <span
-              class="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.14em] text-plow"
+              class="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.14em] text-amber"
               >501(c)(3) nonprofit</span
-            >CODES is the nonprofit dedicated to growing and sustaining the
-            Syracuse tech community.<a
+            >CODE Syracuse is the nonprofit dedicated to growing and sustaining
+            the Syracuse tech community.<a
               href="/codes"
-              class="mt-2.5 block font-mono text-[13px] font-bold text-salt hover:text-salt hover:underline"
+              class="mt-2.5 block font-mono text-[13px] font-bold text-cream hover:text-cream hover:underline"
               >see more at /codes →</a
             >
           </span>. If you're new, nervous, or have a question that feels too
@@ -281,7 +275,7 @@ const jsonLd = [
   {
     thanksTo.length > 0 && (
       <section id="support" class="wrap pb-[72px]">
-        <div class="border-t-2 border-ink pt-[18px]">
+        <div class="border-t-2 border-espresso pt-[18px]">
           <div class="eyebrow text-muted">Made possible by</div>
           <div class="mt-[18px] flex flex-wrap items-center gap-x-12 gap-y-4">
             {thanksTo.map((s) => (

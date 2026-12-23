@@ -1,0 +1,28 @@
+:root {
+  --cs-paper: #F6EEDF;
+  --cs-cream: #F3E9D7;
+  --cs-sand: #EADCC4;
+  --cs-amber: #E9A32B;
+  --cs-orange: #E2711D;
+  --cs-ember: #C4501B;
+  --cs-rust: #A93F16;
+  --cs-brown: #5A3420;
+  --cs-muted: #6B4A36;
+  --cs-espresso: #2B1A12;
+
+  /* roles */
+  --cs-bg: var(--cs-paper);
+  --cs-bg-alt: var(--cs-sand);
+  --cs-bg-inverse: var(--cs-espresso);
+  --cs-text: var(--cs-espresso);
+  --cs-text-muted: var(--cs-muted);
+  --cs-text-inverse: var(--cs-cream);
+  --cs-link: var(--cs-rust);            /* text-safe accent on light */
+  --cs-accent-fill: var(--cs-orange);   /* fills and shapes only on light, never small text */
+  --cs-accent-inverse: var(--cs-amber); /* text-safe accent on espresso */
+
+  --cs-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --cs-band-1: var(--cs-amber);
+  --cs-band-2: var(--cs-orange);
+  --cs-band-3: var(--cs-ember);
+}

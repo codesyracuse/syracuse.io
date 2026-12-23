@@ -37,6 +37,7 @@ const canonicalUrl = new URL(
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#2B1A12" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -60,10 +61,11 @@ const canonicalUrl = new URL(
     }
   </head>
   <body>
-    <div class="bg-ink text-salt">
+    <div class="bg-espresso text-cream">
       <Header rsvp={rsvp} />
       <slot name="hero" />
     </div>
+    <div class="bands" aria-hidden="true"><i></i><i></i><i></i></div>
     <main>
       <slot />
     </main>

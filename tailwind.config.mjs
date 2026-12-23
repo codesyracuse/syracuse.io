@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
 import typography from "@tailwindcss/typography";
+
+// Colors come from the brand kit so there is one place to change them.
+const brand = JSON.parse(
+  readFileSync(new URL("./docs/brand/tokens.json", import.meta.url), "utf8")
+);
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -7,32 +13,34 @@ export default {
   darkMode: "class",
   theme: {
     extend: {
-      colors: {
-        salt: "var(--salt)",
-        ink: "var(--ink)",
-        brick: "var(--brick)",
-        steel: "var(--steel)",
-        plow: "var(--plow)",
-        card: "var(--card)",
-        line: "var(--line)",
-        muted: "var(--muted)",
-        "muted-on-ink": "var(--muted-on-ink)",
-      },
+      // paper, cream, sand, amber, orange, ember, rust, brown, muted, espresso.
+      colors: brand.color,
       maxWidth: {
         site: "1040px",
       },
       typography: () => ({
         DEFAULT: {
           css: {
-            "--tw-prose-body": "var(--ink)",
-            "--tw-prose-headings": "var(--ink)",
-            "--tw-prose-links": "var(--brick)",
-            "--tw-prose-links-hover": "var(--ink)",
+            "--tw-prose-body": brand.color.espresso,
+            "--tw-prose-headings": brand.color.espresso,
+            "--tw-prose-links": brand.color.rust,
+            "--tw-prose-links-hover": brand.color.espresso,
+            "--tw-prose-bold": brand.color.espresso,
+            "--tw-prose-bullets": brand.color.ember,
+            "--tw-prose-counters": brand.color.muted,
+            "--tw-prose-hr": brand.color.sand,
+            "--tw-prose-quotes": brand.color.espresso,
+            "--tw-prose-quote-borders": brand.color.sand,
+            "--tw-prose-lead": brand.color.muted,
+            "--tw-prose-captions": brand.color.muted,
+            "--tw-prose-code": brand.color.espresso,
+            "--tw-prose-th-borders": brand.color.sand,
+            "--tw-prose-td-borders": brand.color.sand,
           },
         },
       }),
       fontFamily: {
-        mono: ["ui-monospace", '"SF Mono"', "Menlo", "Consolas", "monospace"],
+        mono: ["var(--cs-font-mono)"],
         sans: [
           "system-ui",
           "-apple-system",

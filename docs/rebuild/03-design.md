@@ -1,5 +1,7 @@
 # Design
 
+> **December 2026:** the colors, type, logo and names below are replaced by the brand kit in `docs/brand/` (`BRAND.md`). The layout, components and "avoid" notes here still describe the site.
+
 **Direction:** sharp and plain. Keep the color and type from the `site-redesign-2026` branch (`src/styles/global.css`, `docs/REDESIGN.md`) and drop its developer motifs. Reference mockups: `reference/index.html` and `reference/open-hack.html` (open them in a browser; inline styles hold the exact values).
 
 **Organizing idea:** the schedule is the brand. The next date is the largest thing on the home and series pages.

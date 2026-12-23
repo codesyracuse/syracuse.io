@@ -1,6 +1,7 @@
 ---
 import Tbd from "./Tbd.astro";
 import { CONTACT_EMAIL } from "../lib/site";
+import lockup from "../../docs/brand/logos/codesyracuse-lockup-dark.svg";
 
 interface Props {
   /** Attributes for the RSVP link: an href, plus tracking when it leaves the site. */
@@ -9,40 +10,53 @@ interface Props {
 const { rsvp } = Astro.props;
 ---
 
-<footer class="bg-ink text-muted-on-ink">
+<footer class="bg-espresso text-cream/70">
   <div
     class="wrap flex flex-wrap justify-between gap-x-8 gap-y-3.5 pb-10 pt-7 font-mono text-[13px]"
   >
     <div class="flex flex-wrap gap-[18px]">
-      <a {...rsvp} class="text-salt hover:text-salt">rsvp</a>
-      <a href="/slack" class="text-salt hover:text-salt" data-track="slack"
+      <a {...rsvp} class="text-cream hover:text-cream">rsvp</a>
+      <a href="/slack" class="text-cream hover:text-cream" data-track="slack"
         >slack</a
       >
-      <a href="/join?want=email" class="text-salt hover:text-salt"
+      <a href="/join?want=email" class="text-cream hover:text-cream"
         >monthly email</a
       >
     </div>
     <div>
-      run by CODES, a 501(c)(3) nonprofit ·{" "}
       <a
         href="/codes"
-        class="text-salt underline underline-offset-2 hover:text-salt">about</a
+        class="text-cream underline underline-offset-2 hover:text-cream"
+        >about</a
       >{" "}·{" "}
       <a
         href="/sponsor"
-        class="text-salt underline underline-offset-2 hover:text-salt"
+        class="text-cream underline underline-offset-2 hover:text-cream"
         >sponsor</a
       >{" "}·{" "}
       <a
         href="/code-of-conduct"
-        class="text-salt underline underline-offset-2 hover:text-salt"
+        class="text-cream underline underline-offset-2 hover:text-cream"
         >code of conduct</a
       >{" "}·{" "}
       <a
         href="/privacy"
-        class="text-salt underline underline-offset-2 hover:text-salt"
+        class="text-cream underline underline-offset-2 hover:text-cream"
         >privacy</a
       >
+    </div>
+    <div class="mt-5 flex basis-full flex-wrap items-center gap-x-5 gap-y-3">
+      <a href="/codes" class="flex-none text-cream hover:text-cream">
+        <img
+          src={lockup.src}
+          width={lockup.width}
+          height={lockup.height}
+          alt="CODE Syracuse"
+          loading="lazy"
+          class="h-10 w-auto"
+        />
+      </a>
+      <span>syracuse.io is run by CODE Syracuse, a 501(c)(3) nonprofit</span>
     </div>
     <div class="basis-full">
       contact:{" "}
@@ -50,7 +64,10 @@ const { rsvp } = Astro.props;
         CONTACT_EMAIL.includes("TBD(mike)") ? (
           <Tbd label="general contact email" />
         ) : (
-          <a href={`mailto:${CONTACT_EMAIL}`} class="text-salt hover:text-salt">
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            class="text-cream hover:text-cream"
+          >
             {CONTACT_EMAIL}
           </a>
         )

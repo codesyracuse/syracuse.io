@@ -35,7 +35,9 @@ const [w, h] = aspect.match(/\d+/g)!.map(Number);
     class:list={[aspect, "w-full rounded-[3px] object-cover"]}
   />
   <figcaption class="mt-2 text-sm text-muted">
-    <span class="font-mono text-xs font-bold text-ink">{photoMonth(date)}</span>
+    <span class="font-mono text-xs font-bold text-espresso"
+      >{photoMonth(date)}</span
+    >
     <span class="ml-1.5">{caption}</span>
     {credit && <span class="ml-1.5 whitespace-nowrap">Photo: {credit}</span>}
   </figcaption>

@@ -47,7 +47,7 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
     >
       Jobs
     </h1>
-    <p class="mt-3 font-mono text-[15px] text-muted-on-ink">
+    <p class="mt-3 font-mono text-[15px] text-cream/70">
       {
         jobs.length > 0
           ? `${plural(jobs.length, "role")} at ${plural(employers, "employer")} · checked weekly`
@@ -72,7 +72,7 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
   {
     groups.map((group) => (
       <section class="wrap pb-6 pt-6" aria-labelledby={group.id}>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-ink pb-2.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-espresso pb-2.5">
           <h2 id={group.id} class="section-title">
             {group.title}
           </h2>
@@ -80,13 +80,13 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
         </div>
         <ul class="m-0 list-none p-0">
           {group.jobs.map(({ data }) => (
-            <li class="border-b border-line" data-job>
+            <li class="border-b border-sand" data-job>
               <a
                 href={data.url}
                 rel={data.promoted ? "sponsored noopener" : "noopener"}
                 data-track="job_click"
                 data-company={data.company}
-                class="group flex flex-wrap items-center gap-x-7 gap-y-2 py-[18px] text-ink no-underline hover:bg-black/[0.03] hover:text-ink"
+                class="group flex flex-wrap items-center gap-x-7 gap-y-2 py-[18px] text-espresso no-underline hover:bg-sand/50 hover:text-espresso"
               >
                 <span class="flex-[1_1_320px]">
                   <span class="block text-lg font-bold leading-snug">
@@ -99,19 +99,19 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
                   </span>
                 </span>
                 {data.promoted && (
-                  <span class="rounded-[3px] border border-steel px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-steel">
+                  <span class="rounded-[3px] border border-muted px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
                     Promoted
                   </span>
                 )}
                 {!data.promoted && now - data.added.getTime() < NEW_MS && (
-                  <span class="rounded-[3px] border border-brick px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-brick">
+                  <span class="rounded-[3px] border border-rust px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-rust">
                     New
                   </span>
                 )}
                 <span class="font-mono text-[13px] text-muted">
                   added {dateOnlyLabel(data.added)}
                 </span>
-                <span class="font-mono text-[13px] font-bold text-brick group-hover:underline">
+                <span class="font-mono text-[13px] font-bold text-rust group-hover:underline">
                   apply →
                 </span>
               </a>

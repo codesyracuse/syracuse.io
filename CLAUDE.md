@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-syracuse.io is the front door to Syracuse's tech community: monthly meetups, a local Slack, and a monthly email. It's run by CODES, a 501(c)(3). The site is static Astro on Cloudflare Workers. The specs live in `docs/rebuild/` (`01-brief.md` first); where a spec and `docs/rebuild/reference/*.html` disagree, the spec wins.
+syracuse.io is the front door to Syracuse's tech community: monthly meetups, a local Slack, and a monthly email. It's run by CODE Syracuse, a 501(c)(3). The site is static Astro on Cloudflare Workers. The specs live in `docs/rebuild/` (`01-brief.md` first); where a spec and `docs/rebuild/reference/*.html` disagree, the spec wins. For color, type, logos and names, `docs/brand/BRAND.md` replaces `docs/rebuild/03-design.md`.
 
 ## Commands
 
@@ -72,9 +72,18 @@ The only on-demand routes are `POST /api/join` (`src/pages/api/join.ts`) and `/a
 
 Exact redirects are in `astro.config.mjs` (`/slack` goes to `/join?want=slack`; the Slack invite link is never in the repo, only in the `SLACK_INVITE_URL` Worker secret that the review page reads). Wildcards are in `public/_redirects`; the adapter appends its own rules to that file. `wrangler.jsonc` sets `not_found_handling: "404-page"`. CI (`.github/workflows/ci.yml`) lints, builds, tests, and deploys `dist/server/wrangler.json` on pushes to `main` and on a daily schedule. Same-repo pull requests upload a non-strict preview version (`--preview-alias pr-{number}`) and comment the preview URL on the PR. A `keepalive` job re-enables the workflow on each scheduled run, because GitHub disables schedules in public repos after 60 idle days.
 
-### Styling
+### Brand and styling
 
-Tailwind 3 with color tokens as CSS variables in `src/styles/global.css` (`salt`, `ink`, `brick`, `steel`, `plow`, `card`, `line`, `muted`). `plow` is reserved for the `.io` in the wordmark and the day name in the hero date; don't use it elsewhere. No webfonts: system sans for prose, system monospace for data (dates, times, venues, nav, buttons, eyebrows). Light mode only.
+The brand kit is `docs/brand/` (December 2026): read `BRAND.md` and look at `preview.png` before any UI or styling work, and check the result against its section 9 (patterns to avoid). If `BRAND.md` marks something Open, ask instead of deciding. The kit stays exactly as delivered; Prettier ignores it.
+
+- **Colors** come from the kit, not from this repo: `tailwind.config.mjs` reads `docs/brand/tokens.json` for the Tailwind names (`paper`, `cream`, `sand`, `amber`, `orange`, `ember`, `rust`, `brown`, `muted`, `espresso`) and `src/styles/global.css` imports `tokens.css` for the `--cs-*` variables. Don't add colors. A lighter tint is an opacity on a token (`text-cream/70`, `border-cream/20`). The page is paper and espresso; links and accent text on paper are `rust`, accent text on espresso is `amber`, and anything on an orange or amber fill is espresso. No white, no black.
+- **Logos** are imported straight from `docs/brand/logos/`; never redraw or recolor them. The brackets lockup is the site logo (header, favicon, `og.png`). The codesyracuse lockup appears where the nonprofit is named: footer, `/codes`, the printed `/sponsor` packet. A logo for dark backgrounds that can be printed carries `logo-on-dark` and sits next to a hidden `logo-print` light version.
+- **Names:** "CODE Syracuse" in prose for the nonprofit, "syracuse.io" for the community and site. "CODES" is legacy: it stays only in the `/codes` URL and as a JSON-LD alternate name.
+- **Type:** JetBrains Mono (self-hosted through `@fontsource/jetbrains-mono`, weights 500 and 700) for nav, buttons, labels, dates and data, section headings (`.section-title`) and the big hero dates (`.date-display`). Prose and page titles are still the system sans; the body face is Open in the brand guide.
+- **Devices:** the three bands (`.bands`, in `BaseLayout` under the dark header and hero) appear once per page and nowhere else. `.bar-list` gives a list the short rounded bars as markers.
+- `public/og.png` is drawn by `node scripts/make-og.mjs`; rerun it after a brand or tagline change. `favicon.svg`, `favicon.png` and `codesyracuse-icon.png` are copies from the kit; `apple-touch-icon.png` is the brackets mark on a paper square.
+
+Tailwind 3. Light mode only.
 
 `/sponsor` doubles as the printable sponsorship packet. The `@media print` block in `global.css` hides navigation, turns the dark bands light and keeps `.tier` cards whole; a link with `data-print-url` prints that URL after itself. The community numbers on `/codes` and `/sponsor` are `COMMUNITY_STATS` in `src/lib/site.ts`, rounded down with an "as of" month; bump them by hand.
 
@@ -83,7 +92,6 @@ Tailwind 3 with color tokens as CSS variables in `src/styles/global.css` (`salt`
 - If you delete the **last** file in a content folder, also delete `node_modules/.astro/data-store.json`; otherwise the old entry lingers locally (CI is unaffected).
 - Astro trims whitespace at line breaks next to inline elements; use `{" "}` where Prettier splits a sentence around a link or component.
 - Keep `@astrojs/cloudflare` current with Astro's minor version. Adapter 14.1 under Astro 7.4 silently stopped emitting build-time images, so `<Image>` pointed at `/_image`, which 404s on this static deploy. A home test checks that the photo is a built `/_astro/*.webp` file that loads.
-- Tailwind 3 can't apply opacity modifiers to the CSS-variable colors (`bg-salt/10` fails); write the `rgb()` in CSS.
 
 ## Adding things
 

@@ -7,7 +7,7 @@ layout: ../layouts/ProseLayout.astro
 
 _Last updated: December 12, 2026_
 
-syracuse.io is run by CODES (the Coalition of Digital Engagement in Syracuse), a
+syracuse.io is run by CODE Syracuse (the Coalition of Digital Engagement in Syracuse), a
 501(c)(3) nonprofit. This policy covers syracuse.io and the services we use to
 run it.
 

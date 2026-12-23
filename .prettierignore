@@ -6,4 +6,6 @@ playwright-report/
 test-results/
 
 docs/rebuild/
+# The brand kit is kept exactly as delivered.
+docs/brand/
 docs/handoffs/
