@@ -1,18 +1,42 @@
+/* Brand colors and the mono stack (--cs-*), straight from the brand kit. */
+@import "../../docs/brand/tokens.css";
+/* JetBrains Mono, self-hosted. 500 for labels and data, 700 for everything bold. */
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
+/* Archivo, self-hosted and variable (100 to 900), for prose and page titles. */
+@import "@fontsource-variable/archivo/wght.css";
+@import "@fontsource-variable/archivo/wght-italic.css";
+
+/* The arrows the fontsource subsets leave out; see src/assets/fonts. Each
+   file joins its own family for those two characters, so every "→" on the
+   site matches the text around it and is the same on every device. */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-arrows-500.woff2") format("woff2");
+  unicode-range: U+2190, U+2192;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-arrows-700.woff2") format("woff2");
+  unicode-range: U+2190, U+2192;
+}
+
+@font-face {
+  font-family: "Archivo Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/archivo-arrows.woff2") format("woff2-variations");
+  unicode-range: U+2190, U+2192;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  --salt: #f1f2ee; /* page background (cool, never warm cream) */
-  --ink: #1b211f; /* text; header, hero and footer; card borders */
-  --brick: #a03c2a; /* primary CTA, links that act */
-  --steel: #33566b; /* "three ways in" band, card backshadow, secondary labels */
-  --plow: #edb230; /* scarce: ".io" in the wordmark, the day name in the hero date */
-  --card: #fbfbf9; /* card backgrounds */
-  --line: #d4d6d0; /* hairline row separators */
-  --muted: #5a625d; /* secondary text on salt */
-  --muted-on-ink: #c9cdc8;
-}
 
 @layer base {
   html {
@@ -26,15 +50,23 @@
   }
 
   body {
-    @apply bg-salt font-sans text-[17px] leading-[1.55] text-ink;
+    @apply bg-paper font-sans text-[17px] leading-[1.55] text-espresso;
   }
 
   a {
-    @apply text-brick;
+    @apply text-rust;
   }
 
   a:hover {
-    @apply text-ink;
+    @apply text-espresso;
+  }
+
+  ::placeholder {
+    @apply text-muted/60;
+  }
+
+  ::selection {
+    @apply bg-amber text-espresso;
   }
 }
 
@@ -48,94 +80,170 @@
     @apply font-mono text-xs uppercase tracking-[0.14em];
   }
 
-  /* Section heading sitting on a 2px ink rule. */
+  /* Section heading: mono caps, usually sitting on a 2px espresso rule. */
   .section-title {
-    @apply text-[22px] font-extrabold uppercase tracking-[0.02em];
+    @apply font-mono text-[19px] font-bold uppercase tracking-[0.04em];
+  }
+
+  /* The big date in a hero. Ten characters ("TUE JAN 12") on one line. */
+  .date-display {
+    @apply font-mono font-bold uppercase tabular-nums leading-[0.95] tracking-[-0.04em];
   }
 
   .btn {
     @apply inline-flex min-h-[44px] items-center justify-center rounded-[3px] px-[18px] py-[11px] font-mono text-sm no-underline;
   }
 
+  /* Text on an orange or amber fill is always espresso. */
   .btn-primary {
-    @apply bg-brick font-bold text-salt;
+    @apply bg-orange font-bold text-espresso;
   }
 
   .btn-primary:hover {
-    background: #b8452f;
-    @apply text-salt;
+    @apply bg-amber text-espresso;
   }
 
   /* Ghost on dark bands. */
   .btn-ghost {
-    border: 1px solid #5a625d;
-    @apply text-muted-on-ink;
+    @apply border border-cream/40 text-cream/70;
   }
 
   .btn-ghost:hover {
-    @apply border-salt text-salt;
+    @apply border-cream text-cream;
   }
 
-  /* Solid light and outline buttons for the steel band. */
-  .btn-light {
-    @apply bg-salt font-bold text-ink;
+  /* Outline on light backgrounds: paper and the sand bands. */
+  .btn-outline {
+    @apply border border-espresso text-espresso;
   }
 
-  .btn-light:hover {
-    @apply bg-white text-ink;
-  }
-
-  .btn-outline-light {
-    border: 1px solid #c9d6de;
-    @apply text-salt;
-  }
-
-  .btn-outline-light:hover {
-    background: rgb(241 242 238 / 0.12);
-    @apply text-salt;
+  .btn-outline:hover {
+    @apply bg-espresso text-cream;
   }
 
   .card {
-    @apply rounded border-2 border-ink bg-card;
+    @apply rounded border-2 border-espresso;
   }
 
-  /* Cards that are links carry the steel backshadow; static cards don't. */
+  /* Cards that are links carry a hard offset edge; static cards don't. */
   a.card {
-    box-shadow: 4px 4px 0 var(--steel);
-    @apply block text-ink no-underline;
+    box-shadow: 4px 4px 0 var(--cs-ember);
+    @apply block text-espresso no-underline;
+  }
+
+  /* The three bands: amber, orange, ember from the top, flat with hard edges.
+     One strong place per page: under the dark header and hero. */
+  .bands > * {
+    @apply block h-[7px];
+  }
+
+  .bands > :nth-child(1) {
+    background: var(--cs-band-1);
+  }
+
+  .bands > :nth-child(2) {
+    background: var(--cs-band-2);
+  }
+
+  .bands > :nth-child(3) {
+    background: var(--cs-band-3);
+  }
+
+  /* List markers: short rounded bars, like the strokes of the C. */
+  .bar-list,
+  .prose ul {
+    @apply m-0 list-none p-0;
+  }
+
+  .prose ul {
+    @apply my-5;
+  }
+
+  .bar-list > li,
+  .prose ul > li {
+    @apply relative pl-7;
+  }
+
+  .bar-list > li::before,
+  .prose ul > li::before {
+    content: "";
+    top: calc(0.775em - 2.5px);
+    @apply absolute left-0 h-[5px] w-3.5 rounded-full bg-ember;
   }
 
   /* Visible placeholder for a fact only Mike can supply. */
   .tbd {
-    @apply rounded-[2px] bg-white px-1 font-mono text-[0.9em] font-bold text-brick;
-    outline: 1px dashed var(--brick);
+    @apply rounded-[2px] bg-cream px-1 font-mono text-[0.9em] font-bold text-rust;
+    outline: 1px dashed var(--cs-rust);
   }
+}
+
+/* Word spacing. Archivo's word space is narrow and gets narrower as the
+   weight goes up, so bold headings and the big titles ran their words
+   together. Mono text keeps the font's own spacing. */
+body {
+  word-spacing: 0.04em;
+}
+
+h1,
+h2,
+h3,
+strong,
+b,
+.font-bold,
+.font-extrabold {
+  word-spacing: 0.09em;
+}
+
+.font-mono,
+.font-mono :is(strong, b, .font-bold, .font-extrabold),
+.btn,
+.eyebrow,
+.section-title,
+.tbd,
+code,
+kbd,
+pre {
+  word-spacing: normal;
+}
+
+.date-display {
+  word-spacing: -0.18em;
 }
 
 /* Print: /sponsor doubles as the sponsorship packet. Light, no navigation. */
 @media print {
   header nav,
-  footer {
+  footer,
+  .bands {
     display: none !important;
   }
 
   body,
-  .bg-ink,
-  .bg-steel {
+  .bg-espresso,
+  .bg-sand {
     background: #fff !important;
-    color: var(--ink) !important;
+    color: var(--cs-espresso) !important;
   }
 
-  .bg-ink *,
-  .bg-steel * {
-    color: var(--ink) !important;
+  .bg-espresso * {
+    color: var(--cs-espresso) !important;
+  }
+
+  /* Logos drawn for dark backgrounds swap to their light versions on paper. */
+  .logo-on-dark {
+    display: none !important;
+  }
+
+  .logo-print {
+    display: block !important;
   }
 
   .btn {
     min-height: 0;
     padding: 0;
     background: none !important;
-    color: var(--ink) !important;
+    color: var(--cs-espresso) !important;
   }
 
   .tier {

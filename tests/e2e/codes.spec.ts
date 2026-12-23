@@ -3,10 +3,15 @@ import { test, expect } from "@playwright/test";
 test.describe("/codes", () => {
   test("title, h1 and mission line", async ({ page }) => {
     await page.goto("/codes");
-    await expect(page).toHaveTitle("CODES, the nonprofit behind syracuse.io");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "CODES Coalition of Digital Engagement in Syracuse"
+    await expect(page).toHaveTitle(
+      "CODE Syracuse, the nonprofit behind syracuse.io"
     );
+    // The h1 is the nonprofit's lockup, then its legal name.
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toHaveAccessibleName(
+      "CODE Syracuse Coalition of Digital Engagement in Syracuse"
+    );
+    await expect(h1.getByRole("img", { name: "CODE Syracuse" })).toBeVisible();
     await expect(
       page.getByText("serves and grows Syracuse's tech community")
     ).toBeVisible();
@@ -86,7 +91,7 @@ test.describe("/codes", () => {
     const org = raw
       .map((r) => JSON.parse(r))
       .find((d) => d["@type"] === "NonprofitOrganization");
-    expect(org.alternateName).toContain("CODES");
+    expect(org.alternateName).toContain("CODE Syracuse");
     expect(org.sameAs).toContain(
       "https://www.meetup.com/syracuse-software-development-meetup/"
     );

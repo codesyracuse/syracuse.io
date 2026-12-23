@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Layout", () => {
-  test("header has the wordmark, nav and RSVP button", async ({ page }) => {
+  test("header has the logo, nav and RSVP button", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(
@@ -60,7 +60,9 @@ test.describe("Layout", () => {
       "href",
       "/sponsor"
     );
-    await expect(footer).toContainText("run by CODES, a 501(c)(3) nonprofit");
+    await expect(footer).toContainText(
+      "run by CODE Syracuse, a 501(c)(3) nonprofit"
+    );
   });
 
   test("footer has the general contact address", async ({ page }) => {
@@ -77,13 +79,69 @@ test.describe("Layout", () => {
     const bg = await page.evaluate(
       () => getComputedStyle(document.body).backgroundColor
     );
-    expect(bg).toBe("rgb(241, 242, 238)"); // --salt
-    const plow = await page
-      .getByRole("link", { name: "syracuse.io" })
+    expect(bg).toBe("rgb(246, 238, 223)"); // paper
+    const band = await page
+      .locator("body > div")
       .first()
-      .locator("span")
-      .evaluate((el) => getComputedStyle(el).color);
-    expect(plow).toBe("rgb(237, 178, 48)"); // --plow
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(band).toBe("rgb(43, 26, 18)"); // espresso
+    const mono = await page
+      .getByRole("navigation", { name: "Main" })
+      .evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(mono).toContain("JetBrains Mono");
+    const prose = await page.evaluate(
+      () => getComputedStyle(document.body).fontFamily
+    );
+    expect(prose).toContain("Archivo");
+    // Both faces are self-hosted and really load.
+    await page.evaluate(() => document.fonts.ready);
+    const loaded = await page.evaluate(() =>
+      [...document.fonts]
+        .filter((font) => font.status === "loaded")
+        .map((font) => font.family.replace(/"/g, ""))
+    );
+    expect(loaded).toContain("Archivo Variable");
+    expect(loaded).toContain("JetBrains Mono");
+    // The arrows come from our own two-glyph files, not a device font.
+    const arrows = await page.evaluate(() =>
+      [...document.fonts]
+        .filter(
+          (font) =>
+            font.status === "loaded" && font.unicodeRange.includes("2192")
+        )
+        .map((font) => font.family.replace(/"/g, ""))
+    );
+    expect(arrows).toContain("JetBrains Mono");
+  });
+
+  test("the brand marks are in place", async ({ page }) => {
+    await page.goto("/");
+    // The brackets lockup is the site logo; the nonprofit's is in the footer.
+    const logo = page.getByRole("img", { name: "syracuse.io" });
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute("src", /syracuseio-lockup-dark/);
+    const nonprofit = page
+      .getByRole("contentinfo")
+      .getByRole("img", { name: "CODE Syracuse" });
+    await expect(nonprofit).toHaveAttribute("src", /codesyracuse-lockup-dark/);
+    for (const img of [logo, nonprofit]) {
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+    // The three bands sit under the dark header and hero, once per page.
+    await expect(page.locator(".bands")).toHaveCount(1);
+    const colors = await page
+      .locator(".bands > *")
+      .evaluateAll((els) =>
+        els.map((el) => getComputedStyle(el).backgroundColor)
+      );
+    expect(colors).toEqual([
+      "rgb(233, 163, 43)", // amber
+      "rgb(226, 113, 29)", // orange
+      "rgb(196, 80, 27)", // ember
+    ]);
   });
 
   for (const path of ["/", "/open-hack", "/codes", "/sponsor", "/privacy"]) {
@@ -91,15 +149,13 @@ test.describe("Layout", () => {
       page,
     }) => {
       await page.goto(path);
-      const links = page.locator(
-        ".bg-ink a:not(.btn), .bg-steel a:not(.btn), footer a"
-      );
+      const links = page.locator(".bg-espresso a:not(.btn), footer a");
       expect(await links.count()).toBeGreaterThan(0);
       for (const link of await links.all()) {
         if (!(await link.isVisible())) continue;
         await link.hover();
         const color = await link.evaluate((el) => getComputedStyle(el).color);
-        expect(color, await link.innerText()).not.toBe("rgb(27, 33, 31)"); // --ink
+        expect(color, await link.innerText()).not.toBe("rgb(43, 26, 18)"); // espresso
       }
     });
   }

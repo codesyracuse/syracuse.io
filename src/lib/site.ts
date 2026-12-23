@@ -23,7 +23,7 @@ export const DONATE_URL = "https://givebutter.com/codesyracuse";
 export const COMMUNITY_STATS = {
   asOf: "Oct 2026",
   meetupMembers: "1,500+",
-  meetupRating: "4.8★",
+  meetupRating: "4.8\u00a0⭐",
   slackMembers: "750+",
 };
 

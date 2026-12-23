@@ -14,11 +14,11 @@ const ORG_ID = `${SITE_URL}/codes#organization`;
 const ORGANIZER = {
   "@type": "Organization",
   "@id": ORG_ID,
-  name: "CODES (Coalition of Digital Engagement in Syracuse)",
+  name: "CODE Syracuse (Coalition of Digital Engagement in Syracuse)",
   url: `${SITE_URL}/codes`,
 };
 
-/** schema.org NonprofitOrganization for CODES, on home and /codes. */
+/** schema.org NonprofitOrganization for CODE Syracuse, on home and /codes. */
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -26,13 +26,13 @@ export function organizationJsonLd() {
     "@id": ORG_ID,
     name: "Coalition of Digital Engagement in Syracuse",
     legalName: "Coalition of Digital Engagement in Syracuse, Inc.",
-    alternateName: ["CODES", SITE_NAME],
+    alternateName: ["CODE Syracuse", "CODES", SITE_NAME],
     taxID: "85-2136324",
     foundingDate: "2020-07-01",
     url: `${SITE_URL}/codes`,
-    logo: `${SITE_URL}/apple-touch-icon.png`,
+    logo: `${SITE_URL}/codesyracuse-icon.png`,
     description:
-      "CODES serves and grows the technology community in Syracuse, New York, through education, mentoring, and creating economic opportunity. It runs free, recurring meetups and connects people with each other and with local opportunities.",
+      "CODE Syracuse serves and grows the technology community in Syracuse, New York, through education, mentoring, and creating economic opportunity. It runs free, recurring meetups and connects people with each other and with local opportunities.",
     nonprofitStatus: "https://schema.org/Nonprofit501c3",
     areaServed: { "@type": "City", name: "Syracuse, NY" },
     email: CONTACT_EMAIL,
@@ -40,7 +40,7 @@ export function organizationJsonLd() {
   };
 }
 
-/** schema.org WebSite for the home page, published by CODES. */
+/** schema.org WebSite for the home page, published by CODE Syracuse. */
 export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",

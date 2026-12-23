@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- syracuse.io mark: a monospace "S" in plow on ink, the header's colors. -->
-  <rect width="32" height="32" fill="#1B211F"/>
-  <path d="M21.6 11.6V11C21.6 8.7 19.6 7.2 16 7.2C12.4 7.2 10.4 8.7 10.4 11.2C10.4 13.9 12.4 14.9 16 15.9C19.6 16.9 21.6 18 21.6 20.8C21.6 23.3 19.6 24.8 16 24.8C12.4 24.8 10.4 23.3 10.4 21V20.4" fill="none" stroke="#EDB230" stroke-width="3"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="syracuse.io mark"><title>syracuse.io mark</title><circle cx="50" cy="50" r="50" fill="#C4501B"/><path d="M36 36 L15 50 L36 64" stroke="#F3E9D7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M64 36 L85 50 L64 64" stroke="#F3E9D7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M56 30 L44 70" stroke="#F3E9D7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
