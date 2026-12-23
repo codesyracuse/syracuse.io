@@ -126,9 +126,7 @@ test.describe("Layout", () => {
       page,
     }) => {
       await page.goto(path);
-      const links = page.locator(
-        ".bg-espresso a:not(.btn), .bg-brown a:not(.btn), footer a"
-      );
+      const links = page.locator(".bg-espresso a:not(.btn), footer a");
       expect(await links.count()).toBeGreaterThan(0);
       for (const link of await links.all()) {
         if (!(await link.isVisible())) continue;

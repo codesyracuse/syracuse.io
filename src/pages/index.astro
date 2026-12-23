@@ -160,54 +160,60 @@ const jsonLd = [
     )
   }
 
-  <section class="bg-brown text-cream">
+  <section class="bg-sand">
     <div class="wrap pb-16 pt-14">
       <h2 class="section-title mb-8">Three ways in</h2>
       <div
         class="grid gap-9 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]"
       >
         <div>
-          <div class="font-mono text-xs tracking-[0.14em] text-amber">01</div>
+          <div class="font-mono text-xs font-bold tracking-[0.14em] text-rust">
+            01
+          </div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Come to a meetup
           </h3>
-          <p class="mb-[18px] text-base text-cream/80">
+          <p class="mb-[18px] text-base text-muted">
             RSVP so we can send you the door code. Say hi, bring a laptop or
             don't.
           </p>
           {
             next ? (
-              <a {...eventLinkAttrs(next)} class="btn btn-light">
+              <a {...eventLinkAttrs(next)} class="btn btn-primary">
                 RSVP
               </a>
             ) : (
-              <a href="#series" class="btn btn-light">
+              <a href="#series" class="btn btn-primary">
                 see the meetups
               </a>
             )
           }
         </div>
         <div>
-          <div class="font-mono text-xs tracking-[0.14em] text-amber">02</div>
+          <div class="font-mono text-xs font-bold tracking-[0.14em] text-rust">
+            02
+          </div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Join the Slack
           </h3>
-          <p class="mb-[18px] text-base text-cream/80">
+          <p class="mb-[18px] text-base text-muted">
             Ask questions, find people, see local jobs.
           </p>
-          <a href="/slack" data-track="slack" class="btn btn-outline-light"
+          <a href="/slack" data-track="slack" class="btn btn-outline"
             >get an invite</a
           >
         </div>
         <div>
-          <div class="font-mono text-xs tracking-[0.14em] text-amber">03</div>
+          <div class="font-mono text-xs font-bold tracking-[0.14em] text-rust">
+            03
+          </div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Get the email
           </h3>
-          <p class="mb-[18px] text-base text-cream/80">
+          <p class="mb-[18px] text-base text-muted">
             Upcoming meetups and local jobs.
           </p>
-          <a href="/join?want=email" class="btn btn-outline-light">sign up</a>
+          <a href="/join?want=email" class="btn btn-outline">sign up</a>
         </div>
       </div>
     </div>

@@ -1,40 +1,34 @@
 # Design
 
-> **December 2026:** the colors, type, logo and names below are replaced by the brand kit in `docs/brand/` (`BRAND.md`). The layout, components and "avoid" notes here still describe the site.
-
-**Direction:** sharp and plain. Keep the color and type from the `site-redesign-2026` branch (`src/styles/global.css`, `docs/REDESIGN.md`) and drop its developer motifs. Reference mockups: `reference/index.html` and `reference/open-hack.html` (open them in a browser; inline styles hold the exact values).
+**Direction:** sharp and plain. Color, type and logos come from the brand kit in `docs/brand/` (`BRAND.md`, `tokens.css`); this file covers how the site uses them. Reference mockups: `reference/index.html` and `reference/open-hack.html` (open them in a browser; they show layout and structure, in the brand palette but without the logos, webfont or bands).
 
 **Organizing idea:** the schedule is the brand. The next date is the largest thing on the home and series pages.
 
-## Keep from the redesign branch
+## Color
 
-Tokens, unchanged:
+Only the brand tokens: `paper`, `cream`, `sand`, `amber`, `orange`, `ember`, `rust`, `brown`, `muted`, `espresso`. A lighter tint is an opacity on a token, never a new color.
 
-```css
-:root {
-  --salt:  #F1F2EE;  /* page background (cool, never warm cream) */
-  --ink:   #1B211F;  /* text; header, hero and footer background; card borders */
-  --brick: #A03C2A;  /* primary CTA, links that act */
-  --steel: #33566B;  /* "three ways in" band, card backshadow, secondary labels */
-  --plow:  #EDB230;  /* scarce accent: ".io" in the wordmark, the day name in the hero date. Nowhere else. */
-  --card:  #FBFBF9;  /* card backgrounds */
-  --line:  #D4D6D0;  /* hairline row separators */
-  --muted: #5A625D;  /* secondary text on salt */
-  --muted-on-ink: #C9CDC8;
-}
-```
+- Page background `paper`; text `espresso`; secondary text `muted`.
+- Header, hero and footer are `espresso` with `cream` text; secondary text there is cream at 70%.
+- Links and accent text on paper are `rust`. Accent text on espresso is `amber`: the day name in the hero date.
+- Filled buttons are `orange` with `espresso` text.
+- One mid-page band and the closing contact strip are `sand`.
+- Hairlines between rows are espresso at 20%.
 
-Type:
-- No webfonts. Prose and headlines: `system-ui` stack, weight 800 for headlines, tight negative letter-spacing on big sizes.
-- **Data is monospace** (`ui-monospace, "SF Mono", Menlo, Consolas`): dates, times, venues, nav, buttons, eyebrows, captions, footer.
-- Section headings: UPPERCASE, 800, letter-spacing 0.02em, sitting on a 2px ink rule.
+## Type
+
+- JetBrains Mono (self-hosted, weights 500 and 700): dates, times, venues, nav, buttons, eyebrows, captions, footer, section headings and the big hero dates. Mono is for data and labels, not a costume.
+- Prose and page titles: `system-ui` stack, weight 800 for titles, tight negative letter-spacing on big sizes. The brand guide leaves the body face open.
+- Section headings: mono 700, uppercase, letter-spacing 0.04em, sitting on a 2px espresso rule.
 - Eyebrows: mono, 12px, uppercase, letter-spacing 0.14em.
 
-Components:
-- **Card:** `--card` background, 2px ink border, 4px radius. Cards that are links get `box-shadow: 4px 4px 0 var(--steel)`; static cards don't.
-- **Buttons:** mono, 3px radius. Primary = brick on salt or ink. Ghost = 1px border in a muted tone. Min height 44px.
-- **Event row:** mono date (`TUE 11·10`), series name in sans 700, mono venue/time in muted, brick "RSVP →". Hairline between rows; the whole row is the link.
-- **Dark header + hero** (`--ink` band); body on `--salt`; one `--steel` band for "Three ways in"; dark footer.
+## Components
+
+- **Card:** 2px espresso border, 4px radius, no fill. Cards that are links get `box-shadow: 4px 4px 0` in ember; static cards don't.
+- **Buttons:** mono, 3px radius. Primary = orange fill, espresso text. Ghost (on espresso) = 1px cream border at 40%. Outline (on paper or sand) = 1px espresso border. Min height 44px.
+- **Event row:** mono date (`TUE 11·10`), series name in sans 700, mono venue/time in muted, rust "RSVP →". Hairline between rows; the whole row is the link.
+- **Dark header + hero** (espresso), then the three bands (amber, orange, ember), once per page; body on paper; one sand band for "Three ways in"; dark footer.
+- **Lists:** short rounded bars in ember as markers.
 
 ## Drop from the redesign branch
 
@@ -55,4 +49,4 @@ Components:
 
 ## Avoid
 
-Stock photos, gradients, emoji in UI, stat counters, any second accent color beyond the palette above.
+Stock photos, gradients, emoji in UI, stat counters, any color outside the brand tokens. See also section 9 of `docs/brand/BRAND.md`.

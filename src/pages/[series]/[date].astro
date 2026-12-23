@@ -171,7 +171,7 @@ const description = `${data.name} on ${longDate}, ${time}${
                 ["bring", first.bring],
               ] as const
             ).map(([label, value]) => (
-              <div class="flex flex-wrap gap-x-5 gap-y-1 border-b border-sand py-3">
+              <div class="flex flex-wrap gap-x-5 gap-y-1 border-b border-espresso/20 py-3">
                 <dt class="w-[90px] font-mono text-[13px] text-muted">
                   {label}
                 </dt>
@@ -210,7 +210,7 @@ const description = `${data.name} on ${longDate}, ${time}${
                 </a>
               )}
               {hostNames && (
-                <div class="mt-3.5 border-t border-sand pt-3 text-sm text-muted">
+                <div class="mt-3.5 border-t border-espresso/20 pt-3 text-sm text-muted">
                   Hosted by {hostNames}. Thank you.
                 </div>
               )}
@@ -243,22 +243,20 @@ const description = `${data.name} on ${longDate}, ${time}${
     </div>
   </section>
 
-  <section class="bg-brown text-cream">
+  <section class="bg-sand">
     <div class="wrap flex flex-wrap items-center justify-between gap-5 py-11">
       <div class="flex-[1_1_320px]">
         <h2 class="mb-1 text-[22px] font-extrabold">Can't make this one?</h2>
-        <p class="text-base text-cream/80">
+        <p class="text-base text-muted">
           There's one every month. Join the local Slack, or get one email a
           month with what's coming up.
         </p>
       </div>
       <div class="flex flex-wrap gap-2.5">
-        <a href="/slack" data-track="slack" class="btn btn-light"
+        <a href="/slack" data-track="slack" class="btn btn-primary"
           >join the slack</a
         >
-        <a href="/join?want=email" class="btn btn-outline-light"
-          >get the email</a
-        >
+        <a href="/join?want=email" class="btn btn-outline">get the email</a>
       </div>
     </div>
   </section>

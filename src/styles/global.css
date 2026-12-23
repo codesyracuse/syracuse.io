@@ -76,28 +76,20 @@
 
   /* Ghost on dark bands. */
   .btn-ghost {
-    @apply border border-cream/40 text-cream/80;
+    @apply border border-cream/40 text-cream/70;
   }
 
   .btn-ghost:hover {
     @apply border-cream text-cream;
   }
 
-  /* Solid light and outline buttons for the brown band. */
-  .btn-light {
-    @apply bg-cream font-bold text-espresso;
+  /* Outline on light backgrounds: paper and the sand bands. */
+  .btn-outline {
+    @apply border border-espresso text-espresso;
   }
 
-  .btn-light:hover {
-    @apply bg-amber text-espresso;
-  }
-
-  .btn-outline-light {
-    @apply border border-cream/50 text-cream;
-  }
-
-  .btn-outline-light:hover {
-    @apply border-cream bg-cream/10 text-cream;
+  .btn-outline:hover {
+    @apply bg-espresso text-cream;
   }
 
   .card {
@@ -160,13 +152,12 @@
 
   body,
   .bg-espresso,
-  .bg-brown {
+  .bg-sand {
     background: #fff !important;
     color: var(--cs-espresso) !important;
   }
 
-  .bg-espresso *,
-  .bg-brown * {
+  .bg-espresso * {
     color: var(--cs-espresso) !important;
   }
 

@@ -6,6 +6,12 @@ const brand = JSON.parse(
   readFileSync(new URL("./docs/brand/tokens.json", import.meta.url), "utf8")
 );
 
+// Rules and row separators: espresso at 20%, the same as `border-espresso/20`.
+const [r, g, b] = brand.color.espresso
+  .match(/[0-9a-f]{2}/gi)
+  .map((hex) => parseInt(hex, 16));
+const hairline = `rgb(${r} ${g} ${b} / 0.2)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
@@ -28,14 +34,14 @@ export default {
             "--tw-prose-bold": brand.color.espresso,
             "--tw-prose-bullets": brand.color.ember,
             "--tw-prose-counters": brand.color.muted,
-            "--tw-prose-hr": brand.color.sand,
+            "--tw-prose-hr": hairline,
             "--tw-prose-quotes": brand.color.espresso,
-            "--tw-prose-quote-borders": brand.color.sand,
+            "--tw-prose-quote-borders": hairline,
             "--tw-prose-lead": brand.color.muted,
             "--tw-prose-captions": brand.color.muted,
             "--tw-prose-code": brand.color.espresso,
-            "--tw-prose-th-borders": brand.color.sand,
-            "--tw-prose-td-borders": brand.color.sand,
+            "--tw-prose-th-borders": hairline,
+            "--tw-prose-td-borders": hairline,
           },
         },
       }),

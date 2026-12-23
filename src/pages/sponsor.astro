@@ -127,7 +127,7 @@ const ways = [
               <dt class="font-mono text-[13px] text-muted">you get</dt>
               <dd class="m-0">{way.get}</dd>
             </dl>
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-sand pt-3">
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-espresso/20 pt-3">
               <span class="font-mono text-sm font-bold">{way.price}</span>
               <a
                 href={sponsorMail(way.name)}
@@ -187,13 +187,13 @@ const ways = [
     >
   </section>
 
-  <section class="mt-6 bg-brown text-cream">
+  <section class="mt-6 bg-sand">
     <div class="wrap flex flex-wrap items-center justify-between gap-5 py-11">
       <div class="flex-[1_1_320px]">
         <h2 class="mb-1 text-[22px] font-extrabold">
           Want to host, sponsor or partner?
         </h2>
-        <p class="text-base text-cream/80">
+        <p class="text-base text-muted">
           Email us. Replies usually come within a few days.
         </p>
       </div>
@@ -201,7 +201,7 @@ const ways = [
         href={sponsorMail("general")}
         data-track="sponsor_contact"
         data-way="general"
-        class="btn btn-light"
+        class="btn btn-primary"
       >
         {CONTACT_EMAIL}
       </a>

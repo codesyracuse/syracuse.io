@@ -15,7 +15,7 @@ The copy below is the approved draft, matching `reference/index.html` and `refer
 
 1. **Next up (hero, dark band).**
    - Eyebrow: `Next up · Open Hack` (the next event's series)
-   - Big date: `TUE OCT 13`, with the day name in `--plow`
+   - Big date: `TUE OCT 13`, with the day name in amber
    - Mono line: time · venue · neighborhood
    - Buttons: **RSVP for Oct 13 →** (primary) and "all upcoming" (scrolls to Upcoming)
    - Below a rule: **"Syracuse's developer community. Every month since April 2014."**
@@ -26,9 +26,9 @@ The copy below is the approved draft, matching `reference/index.html` and `refer
 
 3. **Upcoming.** The next 3–4 events after the hero's, as event rows. The source label ("via Meetup") comes from the provider field, never hardcoded. Hide the section if there are fewer than 2 events.
 
-4. **The series.** One card per active series: rhythm eyebrow, name, one-line summary, host, "details →". Cards that link get the steel backshadow.
+4. **The series.** One card per active series: rhythm eyebrow, name, one-line summary, host, "details →". Cards that link get the ember backshadow.
 
-5. **Three ways in (steel band).**
+5. **Three ways in (sand band).**
    - **01 Come to a meetup.** "Show up, say hi, bring a laptop or don't." → RSVP
    - **02 Join the Slack.** "Ask questions, find people, see local jobs." → `/slack`
    - **03 Get the monthly email.** "Upcoming meetups and local jobs. Once a month." → inline form (`id="email"`)
