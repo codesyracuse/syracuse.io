@@ -89,6 +89,19 @@ test.describe("Layout", () => {
       .getByRole("navigation", { name: "Main" })
       .evaluate((el) => getComputedStyle(el).fontFamily);
     expect(mono).toContain("JetBrains Mono");
+    const prose = await page.evaluate(
+      () => getComputedStyle(document.body).fontFamily
+    );
+    expect(prose).toContain("Archivo");
+    // Both faces are self-hosted and really load.
+    await page.evaluate(() => document.fonts.ready);
+    const loaded = await page.evaluate(() =>
+      [...document.fonts]
+        .filter((font) => font.status === "loaded")
+        .map((font) => font.family.replace(/"/g, ""))
+    );
+    expect(loaded).toContain("Archivo Variable");
+    expect(loaded).toContain("JetBrains Mono");
   });
 
   test("the brand marks are in place", async ({ page }) => {

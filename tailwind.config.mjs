@@ -48,6 +48,7 @@ export default {
       fontFamily: {
         mono: ["var(--cs-font-mono)"],
         sans: [
+          '"Archivo Variable"',
           "system-ui",
           "-apple-system",
           '"Segoe UI"',
