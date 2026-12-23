@@ -11,7 +11,7 @@ test.describe("Layout", () => {
       "href",
       "/open-hack"
     );
-    await expect(nav.getByRole("link", { name: "about" })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "codes" })).toHaveAttribute(
       "href",
       "/codes"
     );
@@ -195,14 +195,14 @@ test.describe("Small screens", () => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav.getByRole("link", { name: "RSVP" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "about" })).toBeHidden();
+    await expect(nav.getByRole("link", { name: "codes" })).toBeHidden();
 
     await nav.getByLabel("Menu").click();
-    await expect(nav.getByRole("link", { name: "about" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "codes" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "sponsor" })).toBeVisible();
 
     await page.keyboard.press("Escape");
-    await expect(nav.getByRole("link", { name: "about" })).toBeHidden();
+    await expect(nav.getByRole("link", { name: "codes" })).toBeHidden();
   });
 
   test("the menu opens with JavaScript disabled", async ({ browser }) => {

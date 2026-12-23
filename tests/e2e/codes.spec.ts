@@ -100,12 +100,12 @@ test.describe("/codes", () => {
     expect(JSON.stringify(org)).not.toContain("TBD(mike)");
   });
 
-  test("the about nav link is marked current", async ({ page }) => {
+  test("the codes nav link is marked current", async ({ page }) => {
     await page.goto("/codes");
     await expect(
       page
         .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: "about" })
+        .getByRole("link", { name: "codes" })
     ).toHaveAttribute("aria-current", "page");
   });
 });

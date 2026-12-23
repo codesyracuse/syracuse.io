@@ -19,7 +19,7 @@ const path = cleanPath(Astro.url.pathname);
 const links = [
   { href: meetupsHref, label: "meetups", show: true },
   { href: "/jobs", label: "jobs", show: jobs.length > 0 },
-  { href: "/codes", label: "about", show: true },
+  { href: "/codes", label: "codes", show: true },
   { href: "/sponsor", label: "sponsor", show: true },
 ].filter((l) => l.show);
 ---
