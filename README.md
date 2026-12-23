@@ -2,7 +2,7 @@
 
 The front door to Syracuse's tech community: monthly meetups, a local Slack, and a monthly email. Run by CODES, a 501(c)(3) nonprofit.
 
-Static [Astro](https://astro.build) site on Cloudflare Workers, plus one server route (`/api/join`) for the signup form. The design and content specs are in [`docs/rebuild/`](docs/rebuild/00-START-HERE.md).
+Static [Astro](https://astro.build) site on Cloudflare Workers, plus one server route (`/api/join`) for the signup form. What the site is for is in [`docs/goal.md`](docs/goal.md); the brand kit is in [`docs/brand/`](docs/brand/).
 
 ## Develop
 

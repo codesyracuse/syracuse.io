@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-syracuse.io is the front door to Syracuse's tech community: monthly meetups, a local Slack, and a monthly email. It's run by CODE Syracuse, a 501(c)(3). The site is static Astro on Cloudflare Workers. The specs live in `docs/rebuild/` (`01-brief.md` first); where a spec and `docs/rebuild/reference/*.html` disagree, the spec wins. Color, type and logos come from the brand kit in `docs/brand/`; `docs/rebuild/03-design.md` says how the site uses them.
+syracuse.io is the front door to Syracuse's tech community: monthly meetups, a local Slack, and a monthly email. It's run by CODE Syracuse, a 501(c)(3). The site is static Astro on Cloudflare Workers. What the site is for, and how to judge a change to it, is in `docs/goal.md`; read it before changing pages or adding features. The site itself is the record of copy and page structure; there is no separate spec.
 
 ## Commands
 
