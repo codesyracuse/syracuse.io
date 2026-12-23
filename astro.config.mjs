@@ -31,9 +31,12 @@ export default defineConfig({
     "/start": { status: 301, destination: "/" },
     "/events": { status: 301, destination: "/#upcoming" },
   },
+  // Dev and preview listen on every interface and answer to any hostname, so
+  // the site can be opened from another machine (by IP, LAN name or Tailscale
+  // name). Neither server runs in production.
+  server: { host: true },
   vite: {
-    server: {
-      allowedHosts: [".trycloudflare.com"],
-    },
+    server: { allowedHosts: true },
+    preview: { allowedHosts: true },
   },
 });
