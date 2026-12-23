@@ -15,33 +15,38 @@ const { rsvp } = Astro.props;
     class="wrap flex flex-wrap justify-between gap-x-8 gap-y-3.5 pb-10 pt-7 font-mono text-[13px]"
   >
     <div class="flex flex-wrap gap-[18px]">
-      <a {...rsvp} class="text-cream hover:text-cream">rsvp</a>
-      <a href="/slack" class="text-cream hover:text-cream" data-track="slack"
-        >slack</a
+      <a {...rsvp} class="inline-block py-1.5 text-cream hover:text-cream"
+        >rsvp</a
       >
-      <a href="/join?want=email" class="text-cream hover:text-cream"
-        >monthly email</a
+      <a
+        href="/slack"
+        class="inline-block py-1.5 text-cream hover:text-cream"
+        data-track="slack">slack</a
+      >
+      <a
+        href="/join?want=email"
+        class="inline-block py-1.5 text-cream hover:text-cream">monthly email</a
       >
     </div>
-    <div>
+    <div class="flex flex-wrap gap-x-[18px]">
       <a
         href="/codes"
-        class="text-cream underline underline-offset-2 hover:text-cream"
+        class="inline-block py-1.5 text-cream underline underline-offset-2 hover:text-cream"
         >about</a
-      >{" "}·{" "}
+      >
       <a
         href="/sponsor"
-        class="text-cream underline underline-offset-2 hover:text-cream"
+        class="inline-block py-1.5 text-cream underline underline-offset-2 hover:text-cream"
         >sponsor</a
-      >{" "}·{" "}
+      >
       <a
         href="/code-of-conduct"
-        class="text-cream underline underline-offset-2 hover:text-cream"
+        class="inline-block py-1.5 text-cream underline underline-offset-2 hover:text-cream"
         >code of conduct</a
-      >{" "}·{" "}
+      >
       <a
         href="/privacy"
-        class="text-cream underline underline-offset-2 hover:text-cream"
+        class="inline-block py-1.5 text-cream underline underline-offset-2 hover:text-cream"
         >privacy</a
       >
     </div>
@@ -66,7 +71,7 @@ const { rsvp } = Astro.props;
         ) : (
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            class="text-cream hover:text-cream"
+            class="inline-block py-1.5 text-cream hover:text-cream"
           >
             {CONTACT_EMAIL}
           </a>

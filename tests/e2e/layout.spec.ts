@@ -102,6 +102,16 @@ test.describe("Layout", () => {
     );
     expect(loaded).toContain("Archivo Variable");
     expect(loaded).toContain("JetBrains Mono");
+    // The arrows come from our own two-glyph files, not a device font.
+    const arrows = await page.evaluate(() =>
+      [...document.fonts]
+        .filter(
+          (font) =>
+            font.status === "loaded" && font.unicodeRange.includes("2192")
+        )
+        .map((font) => font.family.replace(/"/g, ""))
+    );
+    expect(arrows).toContain("JetBrains Mono");
   });
 
   test("the brand marks are in place", async ({ page }) => {

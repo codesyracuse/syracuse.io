@@ -166,14 +166,14 @@ const jsonLd = [
       <div
         class="grid gap-9 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]"
       >
-        <div>
+        <div class="flex flex-col items-start">
           <div class="font-mono text-xs font-bold tracking-[0.14em] text-rust">
             01
           </div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Come to a meetup
           </h3>
-          <p class="mb-[18px] text-base text-muted">
+          <p class="mb-[18px] flex-1 text-base text-muted">
             RSVP so we can send you the door code. Say hi, bring a laptop or
             don't.
           </p>
@@ -189,28 +189,28 @@ const jsonLd = [
             )
           }
         </div>
-        <div>
+        <div class="flex flex-col items-start">
           <div class="font-mono text-xs font-bold tracking-[0.14em] text-rust">
             02
           </div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Join the Slack
           </h3>
-          <p class="mb-[18px] text-base text-muted">
+          <p class="mb-[18px] flex-1 text-base text-muted">
             Ask questions, find people, see local jobs.
           </p>
           <a href="/slack" data-track="slack" class="btn btn-outline"
             >get an invite</a
           >
         </div>
-        <div>
+        <div class="flex flex-col items-start">
           <div class="font-mono text-xs font-bold tracking-[0.14em] text-rust">
             03
           </div>
           <h3 class="mb-1.5 mt-1.5 text-[21px] font-extrabold">
             Get the email
           </h3>
-          <p class="mb-[18px] text-base text-muted">
+          <p class="mb-[18px] flex-1 text-base text-muted">
             Upcoming meetups and local jobs.
           </p>
           <a href="/join?want=email" class="btn btn-outline">sign up</a>
