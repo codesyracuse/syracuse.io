@@ -42,7 +42,8 @@ const linkAttrs = (data: Job["data"]) => {
 };
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promoted listing - syracuse.io")}`;
+const postSubject = "Post a job on syracuse.io";
+const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)}`;
 ---
 
 <BaseLayout
@@ -72,7 +73,12 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
     </p>
     <p class="mt-4 flex flex-wrap gap-x-7 gap-y-3 font-mono text-sm font-bold">
       <a href="/slack" data-track="slack">join the Slack for #jobs →</a>
-      <a href="#promote">hiring? promote your listing →</a>
+      <button
+        type="button"
+        popovertarget="post-job"
+        class="cursor-pointer text-rust hover:text-espresso"
+        >hiring? post a job →</button
+      >
     </p>
   </section>
 
@@ -151,27 +157,93 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
           Hiring?<br />Promote your listing.
         </h2>
         <p class="mt-5 max-w-[36rem] text-lg text-cream/70">
-          Local companies that promote a listing get the word out to our private
-          Slack group and our newsletter subscribers.
+          Promoted listings get a custom writeup and a proactive mention of your
+          job post to our private Slack group and newsletter subscribers.
         </p>
       </div>
-      <div class="flex flex-col gap-3">
-        <a
-          href={promotedMail}
-          data-track="sponsor_contact"
-          data-way="promoted listing"
-          class="btn btn-primary min-h-[48px] px-5"
-        >
-          email Mike to learn more →
-        </a>
-        <span class="font-mono text-[13px] text-cream/70">{MIKE_EMAIL}</span>
-      </div>
+      <button
+        type="button"
+        popovertarget="post-job"
+        class="btn btn-primary min-h-[48px] cursor-pointer px-7 text-[15px]"
+        >post a job</button
+      >
       <p
-        class="basis-full text-balance border-t border-cream/20 pt-6 text-[clamp(20px,2.4vw,26px)] font-bold leading-snug text-amber"
+        class="basis-full text-balance border-t border-cream/20 pt-5 text-lg font-bold leading-snug text-amber"
       >
         One local CTO told us his entire recruiting strategy was coming to CODE
         Syracuse meetups.
       </p>
     </div>
   </section>
+
+  {
+    /* A popover opens and closes without JavaScript; only the copy button needs it. */
+  }
+  <dialog
+    id="post-job"
+    popover
+    aria-labelledby="post-job-title"
+    class="card m-auto w-[min(30rem,calc(100%-3rem))] bg-paper p-6 text-espresso shadow-[6px_6px_0_var(--cs-ember)] backdrop:bg-espresso/60"
+  >
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="post-job-title" class="section-title">Post a job</h2>
+      <button
+        type="button"
+        popovertarget="post-job"
+        popovertargetaction="hide"
+        class="-mr-2 min-h-[44px] cursor-pointer px-2 font-mono text-sm text-muted hover:text-espresso"
+        >close</button
+      >
+    </div>
+    <p class="mt-2">
+      Email Mike a link to the role, and say if you'd like it promoted. Roles
+      are picked by hand. No recruiters.
+    </p>
+    <div
+      class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[3px] bg-sand py-2 pl-4 pr-2"
+    >
+      <span data-post-email class="py-2 font-mono text-[15px]"
+        >{MIKE_EMAIL}</span
+      >
+      <button
+        type="button"
+        data-copy-email
+        class="btn btn-outline hidden cursor-pointer"
+        ><span aria-live="polite">copy</span></button
+      >
+    </div>
+    <p class="mt-2 font-mono text-[13px] text-muted">subject: {postSubject}</p>
+    <a
+      href={postMail}
+      data-track="sponsor_contact"
+      data-way="post a job"
+      class="btn btn-primary mt-5 w-full">open in your email app</a
+    >
+  </dialog>
 </BaseLayout>
+
+<script>
+  // The copy button in the "Post a job" box, for people on webmail.
+  const button = document.querySelector<HTMLElement>("[data-copy-email]");
+  const email = document.querySelector<HTMLElement>("[data-post-email]");
+  const label = button?.querySelector("span");
+  if (button && email && label && "clipboard" in navigator) {
+    button.classList.remove("hidden");
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(email.textContent!.trim());
+      } catch {
+        // Not allowed to copy: select the address so they can.
+        getSelection()?.selectAllChildren(email);
+        return;
+      }
+      label.textContent = "copied";
+      setTimeout(() => (label.textContent = "copy"), 2000);
+      document.dispatchEvent(
+        new CustomEvent("syracuse:track", {
+          detail: { name: "sponsor_contact", params: { way: "post a job" } },
+        })
+      );
+    });
+  }
+</script>
