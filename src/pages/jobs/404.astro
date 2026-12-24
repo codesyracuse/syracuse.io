@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+// Cloudflare serves the nearest 404.html, so this one answers for the page of
+// a role that has come off the board. A 404, not a redirect, is what tells
+// search engines the job is closed.
+---
+
+<BaseLayout
+  title="That job is off the board · syracuse.io"
+  description="This role is no longer on the board. See the software engineering jobs that are open now in Central New York."
+>
+  <section slot="hero" class="wrap pb-12 pt-8">
+    <h1
+      class="text-[clamp(40px,6vw,64px)] font-extrabold leading-[0.95] tracking-[-0.03em]"
+    >
+      That job is off the board
+    </h1>
+  </section>
+  <section class="wrap py-14">
+    <p class="max-w-[40rem] text-xl leading-normal">
+      It was probably filled or closed. The board is checked every week, so see
+      what's open now.
+    </p>
+    <p class="mt-6">
+      <a href="/jobs" class="btn btn-primary">see open jobs →</a>
+    </p>
+  </section>
+</BaseLayout>

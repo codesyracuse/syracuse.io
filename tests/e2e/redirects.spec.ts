@@ -67,8 +67,8 @@ test.describe("Redirects", () => {
     expect(location).toMatch(/\/#upcoming$/);
   });
 
-  test("old job pages go to /jobs", async ({ request }) => {
-    const { status, location } = await redirect(request, "/jobs/some-old-job");
+  test("/jobs/ goes to /jobs", async ({ request }) => {
+    const { status, location } = await redirect(request, "/jobs/");
     expect(status).toBe(301);
     expect(location).toMatch(/\/jobs$/);
   });

@@ -7,6 +7,7 @@ import {
   SITE_URL,
 } from "./site";
 import type { SiteEvent } from "./events";
+import { descriptionHtml, parseDescription } from "./job-description";
 
 /** One id for the nonprofit, so every page's structured data names the same thing. */
 const ORG_ID = `${SITE_URL}/codes#organization`;
@@ -84,5 +85,80 @@ export function eventJsonLd(event: SiteEvent, pageUrl: string) {
       : (event.url ?? pageUrl),
     isAccessibleForFree: true,
     organizer: ORGANIZER,
+  };
+}
+
+interface JobPostingData {
+  title: string;
+  company: string;
+  company_url: string;
+  location: string;
+  pay: string;
+  clearance: string;
+  posted?: Date;
+  job_type: string;
+  description: string;
+}
+
+const EMPLOYMENT_TYPES: Record<string, string> = {
+  "full-time": "FULL_TIME",
+  "part-time": "PART_TIME",
+  contract: "CONTRACTOR",
+  temporary: "TEMPORARY",
+  internship: "INTERN",
+};
+
+// Google turns away postings with an incomplete description. Shorter than
+// this is a summary, not a description.
+const MIN_DESCRIPTION = 400;
+
+/**
+ * schema.org JobPosting, which makes a role's page eligible for Google's job
+ * search. Undefined unless we have everything Google requires: the date the
+ * employer posted it (never the day we listed it), a full description and a
+ * "City, ST" location. Pay is part of the description but not baseSalary,
+ * which Google only accepts from the employer.
+ * https://developers.google.com/search/docs/appearance/structured-data/job-posting
+ */
+export function jobPostingJsonLd(job: JobPostingData, pageUrl: string) {
+  const place = job.location.match(/^(.+),\s*([A-Z]{2})$/);
+  if (!job.posted || !place || job.description.length < MIN_DESCRIPTION) {
+    return undefined;
+  }
+  const facts = [
+    job.pay && `Pay: ${job.pay}`,
+    job.clearance && `Requirements: ${job.clearance}`,
+  ].filter(Boolean) as string[];
+  const types = job.job_type
+    .split(",")
+    .map((t) => EMPLOYMENT_TYPES[t.trim()])
+    .filter(Boolean);
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description: descriptionHtml([
+      ...parseDescription(job.description),
+      ...(facts.length ? [{ type: "list" as const, items: facts }] : []),
+    ]),
+    datePosted: job.posted.toISOString().slice(0, 10),
+    ...(types.length && { employmentType: types }),
+    hiringOrganization: {
+      "@type": "Organization",
+      name: job.company,
+      ...(job.company_url && { sameAs: job.company_url }),
+    },
+    jobLocation: {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: place[1],
+        addressRegion: place[2],
+        addressCountry: "US",
+      },
+    },
+    // People apply on the employer's site.
+    directApply: false,
+    url: pageUrl,
   };
 }
