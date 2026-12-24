@@ -178,6 +178,7 @@ test.describe("Small phones", () => {
     "/codes",
     "/sponsor",
     "/jobs",
+    "/jobs/example-robotics-senior-software-engineer",
     "/privacy",
     "/code-of-conduct",
   ]) {

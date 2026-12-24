@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-// The e2e build reads made-up roles from tests/fixtures/jobs.ts.
+// The e2e build reads made-up roles from tests/fixtures/jobs.ts. The first two
+// have a write-up, so they have pages.
+const ROBOTICS = "/jobs/example-robotics-senior-software-engineer";
+const WIDGETS = "/jobs/salt-city-widgets-software-engineer-platform";
 
 test.describe("/jobs", () => {
   test("intro, Slack link and the promoted-listing panel always render", async ({
@@ -101,21 +104,124 @@ test.describe("/jobs", () => {
     await expect(row("Erie Canal Data")).not.toContainText(/\$|clearance/);
   });
 
-  test("each role links out to its posting and is tracked", async ({
+  test("a role goes to its page, or to the posting when it has none", async ({
     page,
   }) => {
     await page.goto("/jobs");
-    const link = page.locator("[data-job] a").first();
-    await expect(link).toHaveAttribute(
+    const link = (company: string) =>
+      page.locator("[data-job]", { hasText: company }).getByRole("link");
+    await expect(link("Example Robotics")).toHaveAttribute("href", ROBOTICS);
+    await expect(link("Example Robotics")).toContainText("details →");
+    // The apply button on the page is what's counted.
+    await expect(link("Example Robotics")).not.toHaveAttribute("data-track");
+
+    const direct = link("Erie Canal Data");
+    await expect(direct).toHaveAttribute(
+      "href",
+      "https://example.com/jobs/erie-payments"
+    );
+    await expect(direct).toContainText("apply →");
+    await expect(direct).toHaveAttribute("rel", "noopener");
+    await expect(direct).toHaveAttribute("data-track", "job_click");
+    await expect(direct).toHaveAttribute("data-company", "Erie Canal Data");
+  });
+
+  test("has no job search markup, which belongs on the roles' own pages", async ({
+    page,
+  }) => {
+    await page.goto("/jobs");
+    await expect(
+      page.locator('script[type="application/ld+json"]')
+    ).toHaveCount(0);
+  });
+});
+
+test.describe("A role's page", () => {
+  test("shows the role, the write-up and the company", async ({ page }) => {
+    await page.goto(ROBOTICS);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Senior Software Engineer"
+    );
+    await expect(page).toHaveTitle(
+      "Senior Software Engineer at Example Robotics, Syracuse, NY · syracuse.io"
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /^This made-up company needs an engineer/
+    );
+    await expect(
+      page.getByText("Example Robotics · Syracuse, NY · hybrid · full-time")
+    ).toBeVisible();
+    await expect(page.getByText("$110k–$140k", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^posted \w{3} \d+/)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "What you'd do" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "Review other people's" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "About Example Robotics" })
+    ).toBeVisible();
+    await expect(page.getByText("builds robots for tests")).toBeVisible();
+  });
+
+  test("links out to the employer's posting to apply", async ({ page }) => {
+    await page.goto(ROBOTICS);
+    const apply = page.getByRole("link", { name: "apply on their site →" });
+    await expect(apply).toHaveAttribute(
       "href",
       "https://example.com/jobs/robotics-senior"
     );
-    await expect(link).toHaveAttribute("data-track", "job_click");
-    await expect(link).toHaveAttribute("data-company", "Example Robotics");
-    await expect(link).toHaveAttribute("rel", "sponsored noopener");
-    await expect(page.locator("[data-job] a").nth(1)).toHaveAttribute(
-      "rel",
-      "noopener"
+    await expect(apply).toHaveAttribute("rel", "sponsored noopener");
+    await expect(apply).toHaveAttribute("data-track", "job_click");
+    await expect(
+      page.getByRole("link", { name: "see all jobs" })
+    ).toHaveAttribute("href", "/jobs");
+  });
+
+  test("carries JobPosting markup that matches the page", async ({ page }) => {
+    await page.goto(ROBOTICS);
+    const json = await page
+      .locator('script[type="application/ld+json"]')
+      .textContent();
+    const ld = JSON.parse(json!);
+    expect(ld["@type"]).toBe("JobPosting");
+    expect(ld.title).toBe("Senior Software Engineer");
+    expect(ld.url).toBe(`https://syracuse.io${ROBOTICS}`);
+    expect(ld.datePosted).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(ld.employmentType).toEqual(["FULL_TIME"]);
+    expect(ld.description).toContain("&lt;in Syracuse&gt; &amp; talk");
+  });
+
+  test("has no markup when the employer's posting date isn't known", async ({
+    page,
+  }) => {
+    await page.goto(WIDGETS);
+    await expect(page.getByText(/^added \w{3} \d+/)).toBeVisible();
+    await expect(
+      page.locator('script[type="application/ld+json"]')
+    ).toHaveCount(0);
+    // No bio, no empty card.
+    await expect(page.getByRole("heading", { name: /^About / })).toHaveCount(0);
+  });
+
+  test("is in the sitemap", async ({ request }) => {
+    const body = await (await request.get("/sitemap.xml")).text();
+    expect(body).toContain(`<loc>https://syracuse.io${ROBOTICS}</loc>`);
+    expect(body).not.toContain("erie-canal-data");
+  });
+
+  test("answers 404 with a way back once the role is gone", async ({
+    page,
+  }) => {
+    const res = await page.goto("/jobs/some-closed-job");
+    expect(res!.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "That job is off the board"
     );
+    await expect(
+      page.getByRole("link", { name: "see open jobs →" })
+    ).toHaveAttribute("href", "/jobs");
   });
 });

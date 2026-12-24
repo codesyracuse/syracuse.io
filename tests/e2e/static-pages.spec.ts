@@ -6,6 +6,8 @@ const PAGES = [
   "/codes",
   "/sponsor",
   "/jobs",
+  // A made-up role from tests/fixtures/jobs.ts.
+  "/jobs/example-robotics-senior-software-engineer",
   "/code-of-conduct",
   "/privacy",
 ];

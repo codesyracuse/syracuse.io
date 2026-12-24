@@ -21,6 +21,16 @@ export interface JobRow {
   pay: string;
   /** Clearance or citizenship the posting asks for. Empty when none. */
   clearance: string;
+  /** YYYY-MM-DD the employer posted it, or empty when their page doesn't say. */
+  posted: string;
+  /** "full-time", or several with commas: "part-time, temporary". */
+  job_type: string;
+  /** Our write-up of the posting; see lib/job-description.ts for the format. */
+  description: string;
+  company_url: string;
+  company_bio: string;
+  /** The last part of the role's address, /jobs/{slug}. */
+  page_slug: string;
 }
 
 const REQUIRED = ["title", "company", "location", "url", "added"] as const;
@@ -89,6 +99,37 @@ function idFor(url: string): string {
   return `job-${(h >>> 0).toString(36)}`;
 }
 
+/** "Hidden Level Inc.", "Full Stack Engineer" -> "hidden-level-full-stack-engineer" */
+export function jobSlug(company: string, title: string): string {
+  const name = company.replace(/,?\s+(inc|llc|corp|n\.a)\.?$/i, "");
+  return `${name} ${title}`
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Addresses come from the company and title, so correcting a link doesn't
+ * move the page. When two roles share both, the older one keeps the plain
+ * address and the other gets its id on the end.
+ */
+function addSlugs(jobs: Omit<JobRow, "page_slug">[]): JobRow[] {
+  const taken = new Set<string>();
+  const slugs = new Map<string, string>();
+  for (const job of [...jobs].sort((a, b) => a.added.localeCompare(b.added))) {
+    const plain = jobSlug(job.company, job.title) || job.id;
+    const slug = taken.has(plain) ? `${plain}-${job.id.slice(4)}` : plain;
+    taken.add(slug);
+    slugs.set(job.id, slug);
+  }
+  return jobs.map((job) => ({ ...job, page_slug: slugs.get(job.id)! }));
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
 /**
  * Turns the CSV into job rows. Throws when the header is wrong (the URL
  * points at the wrong tab, or at a sign-in page); skips single rows that are
@@ -107,7 +148,7 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
   };
 
   const seen = new Set<string>();
-  const jobs: JobRow[] = [];
+  const jobs: Omit<JobRow, "page_slug">[] = [];
   for (const r of rows.slice(1)) {
     const url = col(r, "url");
     const added = col(r, "added");
@@ -120,7 +161,7 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
     };
     if (Object.values(job).some((v) => v === "")) continue;
     if (!/^https?:\/\//i.test(url)) continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(added)) continue;
+    if (!ISO_DAY.test(added)) continue;
     const id = idFor(url);
     if (seen.has(id)) continue;
     seen.add(id);
@@ -128,6 +169,8 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
     const mode = col(r, "work_mode")
       .toLowerCase()
       .replace(/[^a-z]/g, "");
+    const posted = col(r, "posted");
+    const companyUrl = col(r, "company_url");
     jobs.push({
       id,
       ...job,
@@ -138,6 +181,11 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
       promoted: yes(col(r, "promoted")),
       pay: payText(col(r, "pay")),
       clearance: col(r, "clearance").replace(/\s+/g, " "),
+      posted: ISO_DAY.test(posted) ? posted : "",
+      job_type: col(r, "job_type").toLowerCase(),
+      description: col(r, "description"),
+      company_url: /^https?:\/\//i.test(companyUrl) ? companyUrl : "",
+      company_bio: col(r, "company_bio"),
     });
   }
   if (jobs.length > MAX_JOBS) {
@@ -145,5 +193,5 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
       `Jobs CSV has ${jobs.length} rows, over ${MAX_JOBS}; is the right tab published?`
     );
   }
-  return jobs;
+  return addSlugs(jobs);
 }

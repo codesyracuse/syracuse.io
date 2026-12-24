@@ -1,6 +1,17 @@
 import { test, expect } from "@playwright/test";
 import { selectActiveJobs } from "../../src/lib/jobs-select";
-import { parseCsv, rowsToJobs, MAX_JOBS } from "../../src/lib/jobs-csv";
+import {
+  jobSlug,
+  parseCsv,
+  rowsToJobs,
+  MAX_JOBS,
+} from "../../src/lib/jobs-csv";
+import {
+  descriptionHtml,
+  metaDescription,
+  parseDescription,
+} from "../../src/lib/job-description";
+import { jobPostingJsonLd } from "../../src/lib/seo";
 import { dateOnlyLabel } from "../../src/lib/events/format";
 
 const NOW = new Date("2026-10-19T15:00:00Z"); // Mon Oct 19, 11am in Syracuse
@@ -168,6 +179,114 @@ test.describe("rowsToJobs", () => {
         `SE,Acme,Syracuse,onsite,https://example.com/${i},2026-12-08,no,`
     );
     expect(() => rowsToJobs(rows(...many))).toThrow(/over/);
+  });
+});
+
+test.describe("Job page addresses", () => {
+  const rows = (...lines: string[]) =>
+    rowsToJobs(parseCsv([HEADER, ...lines].join("\n")));
+
+  test("come from the company and title", () => {
+    expect(jobSlug("Hidden Level Inc.", "Full Stack Software Engineer")).toBe(
+      "hidden-level-full-stack-software-engineer"
+    );
+    expect(jobSlug("Community Bank, N.A.", "AI Software Developer 2")).toBe(
+      "community-bank-ai-software-developer-2"
+    );
+    expect(jobSlug("R&D Co", "Engineer (C++ / José's team)")).toBe(
+      "r-and-d-co-engineer-c-joses-team"
+    );
+  });
+
+  test("don't change when the link is corrected", () => {
+    const [a] = rows("SE,Acme,Syracuse,,https://example.com/1,2026-12-08,no,");
+    const [b] = rows("SE,Acme,Syracuse,,https://example.com/2,2026-12-08,no,");
+    expect(a.page_slug).toBe(b.page_slug);
+  });
+
+  test("stay unique, and the older role keeps the plain one", () => {
+    const [newer, older] = rows(
+      "SE,Acme,Syracuse,,https://example.com/2,2026-12-12,no,",
+      "SE,Acme,Syracuse,,https://example.com/1,2026-12-08,no,"
+    );
+    expect(older.page_slug).toBe("acme-se");
+    expect(newer.page_slug).toMatch(/^acme-se-[0-9a-z]+$/);
+  });
+});
+
+test.describe("Job descriptions", () => {
+  const TEXT =
+    "One line,\nwrapped.\n\nSecond.\n\n## The work\n- Build <things>\n- Fix them\n\nLast.";
+
+  test("parse into paragraphs, headings and lists", () => {
+    expect(parseDescription(TEXT)).toEqual([
+      { type: "paragraph", text: "One line, wrapped." },
+      { type: "paragraph", text: "Second." },
+      { type: "heading", text: "The work" },
+      { type: "list", items: ["Build <things>", "Fix them"] },
+      { type: "paragraph", text: "Last." },
+    ]);
+    expect(parseDescription("")).toEqual([]);
+  });
+
+  test("become escaped HTML", () => {
+    expect(descriptionHtml(parseDescription(TEXT))).toBe(
+      "<p>One line, wrapped.</p><p>Second.</p><p><strong>The work</strong></p><ul><li>Build &lt;things&gt;</li><li>Fix them</li></ul><p>Last.</p>"
+    );
+  });
+
+  test("give a meta description from the first paragraph, cut at a word", () => {
+    expect(metaDescription(TEXT)).toBe("One line, wrapped.");
+    const long = metaDescription(`${"word, ".repeat(50)}\n\nNo.`);
+    expect(long.length).toBeLessThanOrEqual(156);
+    expect(long).toMatch(/word…$/);
+  });
+});
+
+test.describe("jobPostingJsonLd", () => {
+  const job = {
+    title: "Software Engineer",
+    company: "Acme",
+    company_url: "https://example.com/",
+    location: "East Syracuse, NY",
+    pay: "$90k–$100k",
+    clearance: "",
+    posted: new Date("2026-12-01"),
+    job_type: "part-time, temporary",
+    description: "A full description. ".repeat(30),
+  };
+
+  test("has what Google requires, and pay only in the description", () => {
+    const ld = jobPostingJsonLd(job, "https://syracuse.io/jobs/x")!;
+    expect(ld).toMatchObject({
+      "@type": "JobPosting",
+      title: "Software Engineer",
+      datePosted: "2026-12-01",
+      employmentType: ["PART_TIME", "TEMPORARY"],
+      hiringOrganization: { name: "Acme", sameAs: "https://example.com/" },
+      jobLocation: {
+        address: {
+          addressLocality: "East Syracuse",
+          addressRegion: "NY",
+          addressCountry: "US",
+        },
+      },
+    });
+    expect(ld.description).toContain("Pay: $90k–$100k");
+    expect(ld).not.toHaveProperty("baseSalary");
+  });
+
+  test("is left out when a required fact is missing", () => {
+    const url = "https://syracuse.io/jobs/x";
+    expect(jobPostingJsonLd({ ...job, posted: undefined }, url)).toBe(
+      undefined
+    );
+    expect(jobPostingJsonLd({ ...job, description: "Short." }, url)).toBe(
+      undefined
+    );
+    expect(jobPostingJsonLd({ ...job, location: "Remote" }, url)).toBe(
+      undefined
+    );
   });
 });
 

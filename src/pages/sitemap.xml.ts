@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getUpcomingEvents } from "../lib/events";
-import { getActiveJobs } from "../lib/jobs";
+import { getActiveJobs, jobPath } from "../lib/jobs";
 import { localDateKey } from "../lib/events/format";
 import { getActiveSeries } from "../lib/series";
 import { SITE_URL } from "../lib/site";
@@ -21,7 +21,14 @@ export const GET: APIRoute = async () => {
     // An empty jobs page isn't worth a crawl.
     ...(jobs.length ? ["/jobs"] : []),
   ];
-  const fixed = ["/join", "/codes", "/sponsor", "/code-of-conduct", "/privacy"];
+  const fixed = [
+    "/join",
+    "/codes",
+    "/sponsor",
+    "/code-of-conduct",
+    "/privacy",
+    ...jobs.flatMap((j) => jobPath(j.data) ?? []),
+  ];
   const today = localDateKey(new Date());
   const urls = [
     ...daily.map(

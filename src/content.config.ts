@@ -82,6 +82,15 @@ const jobs = defineCollection({
       promoted: z.boolean().default(false),
       pay: z.string().default(""),
       clearance: z.string().default(""),
+      posted: z
+        .string()
+        .transform((d) => (d ? new Date(d) : undefined))
+        .optional(),
+      job_type: z.string().default(""),
+      description: z.string().default(""),
+      company_url: z.string().default(""),
+      company_bio: z.string().default(""),
+      page_slug: z.string(),
     })
     .transform((job) => ({
       ...job,
