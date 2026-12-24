@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 // The e2e build reads made-up roles from tests/fixtures/jobs.ts.
 
 test.describe("/jobs", () => {
-  test("intro, Slack link and the promoted-listing line always render", async ({
+  test("intro, Slack link and the promoted-listing panel always render", async ({
     page,
   }) => {
     await page.goto("/jobs");
@@ -17,10 +17,16 @@ test.describe("/jobs", () => {
     await expect(
       page.getByRole("link", { name: /join the Slack for #jobs/ })
     ).toHaveAttribute("href", "/slack");
+    const panel = page.locator("#promote");
+    await expect(panel.getByRole("heading", { level: 2 })).toHaveText(
+      /Promote your listing/
+    );
+    await expect(panel).toContainText("private Slack group");
+    await expect(panel).toContainText("mike@syracuse.io");
     await expect(
-      page.getByText("Interested in a promoted listing?")
-    ).toBeVisible();
-    const promoted = page.getByRole("link", { name: "email mike@syracuse.io" });
+      page.getByRole("link", { name: /promote your listing/ })
+    ).toHaveAttribute("href", "#promote");
+    const promoted = panel.getByRole("link", { name: /email Mike/ });
     await expect(promoted).toHaveAttribute("data-track", "sponsor_contact");
     await expect(promoted).toHaveAttribute(
       "href",

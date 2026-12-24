@@ -62,10 +62,9 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
       and checked every week. No recruiters. Locals post for free in our Slack's
       #jobs channel.
     </p>
-    <p class="mt-4">
-      <a href="/slack" data-track="slack" class="font-mono text-sm font-bold"
-        >join the Slack for #jobs →</a
-      >
+    <p class="mt-4 flex flex-wrap gap-x-7 gap-y-3 font-mono text-sm font-bold">
+      <a href="/slack" data-track="slack">join the Slack for #jobs →</a>
+      <a href="#promote">hiring? promote your listing →</a>
     </p>
   </section>
 
@@ -136,14 +135,33 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
         </p>
       )
     }
-    <p class="text-base">
-      Interested in a promoted listing?{" "}
-      <a
-        href={promotedMail}
-        data-track="sponsor_contact"
-        data-way="promoted listing"
-        class="font-bold">email {MIKE_EMAIL}</a
-      >
-    </p>
+    <div
+      id="promote"
+      class="mt-10 flex scroll-mt-6 flex-wrap items-end justify-between gap-x-12 gap-y-7 rounded bg-espresso p-6 text-cream shadow-[6px_6px_0_var(--cs-ember)] sm:p-10"
+    >
+      <div class="flex-[1_1_420px]">
+        <h2
+          class="text-[clamp(36px,5vw,54px)] font-extrabold leading-none tracking-[-0.02em]"
+        >
+          Hiring?<br />Promote your listing.
+        </h2>
+        <p class="mt-5 max-w-[36rem] text-lg text-cream/70">
+          Local companies that promote a listing get the word out to our private
+          Slack group and our newsletter subscribers. We think it's the best way
+          to reach local tech talent.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3">
+        <a
+          href={promotedMail}
+          data-track="sponsor_contact"
+          data-way="promoted listing"
+          class="btn btn-primary min-h-[48px] px-5 py-3.5 text-[15px]"
+        >
+          email Mike to learn more →
+        </a>
+        <span class="font-mono text-[13px] text-cream/70">{MIKE_EMAIL}</span>
+      </div>
+    </div>
   </section>
 </BaseLayout>
