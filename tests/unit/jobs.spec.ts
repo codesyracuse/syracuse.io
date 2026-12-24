@@ -80,8 +80,8 @@ test.describe("selectActiveJobs", () => {
     // Sunday Oct 18, late that evening in Syracuse.
     expect(titles("2026-10-19T03:30:00Z")).toEqual([
       "open",
-      "closed-thursday",
       "closed-sunday",
+      "closed-thursday",
     ]);
     // Monday's 5am build.
     expect(titles("2026-10-19T09:00:00Z")).toEqual(["open"]);
