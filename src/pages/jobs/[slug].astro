@@ -1,0 +1,150 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  applyAttrs,
+  getActiveJobs,
+  jobPath,
+  MODE_LABELS,
+  type Job,
+} from "../../lib/jobs";
+import { metaDescription, parseDescription } from "../../lib/job-description";
+import { dateOnlyLabel } from "../../lib/events/format";
+import { jobPostingJsonLd } from "../../lib/seo";
+import { SITE_URL } from "../../lib/site";
+
+// One page per role we've written up. When a role comes off the board its
+// page is gone at the next build, and the address answers with jobs/404.astro.
+export async function getStaticPaths() {
+  return (await getActiveJobs())
+    .filter(({ data }) => jobPath(data))
+    .map(({ data }) => ({
+      params: { slug: data.page_slug },
+      props: { data },
+    }));
+}
+
+const { data } = Astro.props as { data: Job["data"] };
+const blocks = parseDescription(data.description);
+const jsonLd = jobPostingJsonLd(data, `${SITE_URL}${jobPath(data)}`);
+const where = [
+  data.company,
+  data.location,
+  MODE_LABELS[data.work_mode],
+  data.job_type,
+]
+  .filter(Boolean)
+  .join(" · ");
+const terms = [data.pay, data.clearance].filter(Boolean).join(" · ");
+const apply = applyAttrs(data);
+const dated = data.posted
+  ? `posted ${dateOnlyLabel(data.posted)}`
+  : `added ${dateOnlyLabel(data.added)}`;
+---
+
+<BaseLayout
+  title={`${data.title} at ${data.company}, ${data.location} · syracuse.io`}
+  description={metaDescription(data.description)}
+  jsonLd={jsonLd ? [jsonLd] : []}
+>
+  <section slot="hero" class="wrap pb-12 pt-8">
+    <a href="/jobs" class="font-mono text-sm text-cream/70 hover:text-cream"
+      >← all jobs</a
+    >
+    <h1
+      class="mt-5 max-w-[56rem] text-[clamp(34px,5.5vw,60px)] font-extrabold leading-none tracking-[-0.025em]"
+    >
+      {data.title}
+    </h1>
+    <p class="mt-4 font-mono text-[15px] text-cream/70">{where}</p>
+    {terms && <p class="mt-1.5 font-mono text-[15px] font-bold">{terms}</p>}
+    <div
+      class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-cream/20 pt-6"
+    >
+      <a
+        {...apply}
+        class="btn btn-primary min-h-[48px] px-6 py-3.5 text-[15px]"
+      >
+        apply on their site →
+      </a>
+      <p class="font-mono text-[13px] text-cream/70">
+        {data.promoted ? `${dated} · promoted listing` : dated}
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap pb-14 pt-12">
+    <div class="flex flex-wrap gap-x-14 gap-y-10">
+      <div class="max-w-[40rem] flex-[999_1_420px]">
+        {
+          blocks.map((block, i) =>
+            block.type === "heading" ? (
+              <h2 class="section-title mb-3 mt-10">{block.text}</h2>
+            ) : block.type === "list" ? (
+              <ul class="bar-list flex flex-col gap-2 text-[17px]">
+                {block.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            ) : (
+              <p
+                class:list={[
+                  "mb-3.5",
+                  i === 0 ? "text-xl leading-normal" : "text-[17px]",
+                ]}
+              >
+                {block.text}
+              </p>
+            )
+          )
+        }
+        <p class="mt-10 border-t border-espresso/20 pt-5 text-base text-muted">
+          This is our summary. The employer's own posting has the full details,
+          and it's where you apply.
+        </p>
+        <p class="mt-3">
+          <a {...apply} class="font-bold">read the full posting →</a>
+        </p>
+      </div>
+
+      {
+        data.company_bio && (
+          <div class="flex-[1_1_280px]">
+            <div class="card p-[22px]">
+              <h2 class="mb-2.5 font-mono text-[15px] font-bold uppercase tracking-[0.06em]">
+                About {data.company}
+              </h2>
+              <p class="text-base">{data.company_bio}</p>
+              {data.company_url && (
+                <a
+                  href={data.company_url}
+                  rel="noopener"
+                  class="mt-3 inline-block font-mono text-sm font-bold"
+                >
+                  their site →
+                </a>
+              )}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="bg-sand">
+    <div class="wrap flex flex-wrap items-center justify-between gap-5 py-11">
+      <div class="flex-[1_1_320px]">
+        <h2 class="mb-1 text-[22px] font-extrabold">Not quite the one?</h2>
+        <p class="text-base text-muted">
+          The board is picked by hand and checked every week. Locals post roles
+          in our Slack's #jobs channel too.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <a href="/jobs" class="btn btn-primary">see all jobs</a>
+        <a href="/slack" data-track="slack" class="btn btn-outline"
+          >join the slack</a
+        >
+      </div>
+    </div>
+  </section>
+</BaseLayout>

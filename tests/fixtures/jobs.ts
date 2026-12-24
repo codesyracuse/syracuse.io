@@ -2,6 +2,21 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+/** In the sheet's plain-text format; see src/lib/job-description.ts. */
+const DESCRIPTION = `This made-up company needs an engineer to write software for its made-up products. You'd work with a small team <in Syracuse> & talk to customers.
+
+## What you'd do
+- Design, build and test features from start to finish
+- Review other people's code and have yours reviewed
+- Keep the services running, and fix them when they stop
+
+## What they ask for
+- A few years of experience building software
+- Comfort with at least one programming language
+
+## Good to know
+- The team meets in the office twice a week`;
+
 /**
  * Writes a made-up jobs CSV for the e2e build, shaped like the published
  * sheet tab. Dates are relative to today so the roles never age out of the
@@ -24,6 +39,11 @@ export function writeJobsFixture(
       "promoted",
       "pay",
       "clearance",
+      "posted",
+      "job_type",
+      "description",
+      "company_url",
+      "company_bio",
     ],
     [
       "Senior Software Engineer",
@@ -36,6 +56,11 @@ export function writeJobsFixture(
       "yes",
       "$110k-$140k",
       "",
+      day(25),
+      "full-time",
+      DESCRIPTION,
+      "https://example.com/",
+      "Example Robotics is a made-up company that builds robots for tests.",
     ],
     [
       "Software Engineer, Platform",
@@ -48,6 +73,11 @@ export function writeJobsFixture(
       "",
       "$95k-$120k",
       "US citizens only",
+      "",
+      "",
+      DESCRIPTION,
+      "",
+      "",
     ],
     [
       "Software Engineer II (Payments, Billing)",
@@ -57,6 +87,11 @@ export function writeJobsFixture(
       "https://example.com/jobs/erie-payments",
       day(15),
       "no",
+      "",
+      "",
+      "",
+      "",
+      "",
       "",
       "",
       "",
@@ -72,6 +107,11 @@ export function writeJobsFixture(
       "",
       "",
       "Secret clearance",
+      "",
+      "",
+      "",
+      "",
+      "",
     ],
     [
       "Software Engineer (stale)",
@@ -84,6 +124,11 @@ export function writeJobsFixture(
       "",
       "",
       "",
+      "",
+      "",
+      "",
+      "",
+      "",
     ],
     [
       "Software Engineer (bad link)",
@@ -93,6 +138,11 @@ export function writeJobsFixture(
       "javascript:alert(1)",
       day(1),
       "no",
+      "",
+      "",
+      "",
+      "",
+      "",
       "",
       "",
       "",

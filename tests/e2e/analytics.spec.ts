@@ -130,10 +130,14 @@ test.describe("Analytics", () => {
     });
   });
 
-  test("job_click fires from /jobs with the company", async ({ page }) => {
+  test("job_click fires from a role's apply button with the company", async ({
+    page,
+  }) => {
     await page.goto("/jobs");
-    await stayOnPage(page);
     await page.locator("[data-job] a").first().click();
+    await expect(page).toHaveURL(/\/jobs\/example-robotics-/);
+    await stayOnPage(page);
+    await page.getByRole("link", { name: "apply on their site →" }).click();
     expect(await events(page)).toContainEqual({
       name: "job_click",
       params: expect.objectContaining({ company: "Example Robotics" }),

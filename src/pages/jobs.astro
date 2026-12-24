@@ -1,6 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getActiveJobs, type Job } from "../lib/jobs";
+import {
+  applyAttrs,
+  getActiveJobs,
+  jobPath,
+  MODE_LABELS,
+  type Job,
+} from "../lib/jobs";
 import { dateOnlyLabel } from "../lib/events/format";
 import { MIKE_EMAIL } from "../lib/site";
 
@@ -24,14 +30,16 @@ const groups: { id: string; title: string; note: string; jobs: Job[] }[] = [
   },
 ].filter((g) => g.jobs.length > 0);
 
-const MODE_LABELS: Record<string, string> = {
-  onsite: "on-site",
-  hybrid: "hybrid",
-  remote: "remote",
-};
 // "new" for a week after a role is added; the site rebuilds daily.
 const NEW_MS = 7 * 86_400_000;
 const now = Date.now();
+
+// A role we've written up goes to its own page, where the apply button is
+// tracked. The rest go straight to the employer's posting.
+const linkAttrs = (data: Job["data"]) => {
+  const path = jobPath(data);
+  return path ? { href: path } : applyAttrs(data);
+};
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promoted listing - syracuse.io")}`;
@@ -82,10 +90,7 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
           {group.jobs.map(({ data }) => (
             <li class="border-b border-espresso/20" data-job>
               <a
-                href={data.url}
-                rel={data.promoted ? "sponsored noopener" : "noopener"}
-                data-track="job_click"
-                data-company={data.company}
+                {...linkAttrs(data)}
                 class="group flex flex-wrap items-center gap-x-7 gap-y-2 py-[18px] text-espresso no-underline hover:bg-sand/50 hover:text-espresso"
               >
                 <span class="flex-[1_1_320px]">
@@ -117,7 +122,7 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
                   added {dateOnlyLabel(data.added)}
                 </span>
                 <span class="font-mono text-[13px] font-bold text-rust group-hover:underline">
-                  apply →
+                  {jobPath(data) ? "details →" : "apply →"}
                 </span>
               </a>
             </li>
@@ -131,8 +136,8 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
     {
       jobs.length > 0 && (
         <p class="mb-3 max-w-[40rem] text-base text-muted">
-          Each listing links to the original posting. Spot one that's filled, or
-          know a good role we missed? Tell us in #jobs.
+          You apply on the employer's own site. Spot a role that's filled, or
+          know a good one we missed? Tell us in #jobs.
         </p>
       )
     }
