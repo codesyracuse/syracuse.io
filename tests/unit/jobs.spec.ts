@@ -116,6 +116,27 @@ test.describe("rowsToJobs", () => {
     expect(k.work_mode).toBe("unknown");
   });
 
+  test("pay and clearance are optional and shown as the posting states them", () => {
+    const withPay = (pay: string, clearance: string) =>
+      rowsToJobs(
+        parseCsv(
+          `${HEADER},pay,clearance\nSE,Acme,Syracuse,onsite,https://example.com/1,2026-12-08,no,,"${pay}","${clearance}"`
+        )
+      )[0];
+    expect(withPay("$67k-$124.4k", "Secret clearance")).toMatchObject({
+      pay: "$67k–$124.4k",
+      clearance: "Secret clearance",
+    });
+    expect(withPay("$20.14 - $28.15/hr", "").pay).toBe("$20.14–$28.15/hr");
+    // Words with no figure say nothing, so they're left off.
+    expect(withPay("competitive", "").pay).toBe("");
+    // A tab without the columns still works.
+    const [plain] = rowsToJobs(
+      rows("SE,Acme,Syracuse,onsite,https://example.com/1,2026-12-08,no,")
+    );
+    expect(plain).toMatchObject({ pay: "", clearance: "" });
+  });
+
   test("skips incomplete rows, non-web links, bad dates and duplicates", () => {
     const jobs = rowsToJobs(
       rows(

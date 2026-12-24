@@ -26,8 +26,10 @@ test.describe("/jobs", () => {
       "href",
       `mailto:mike@syracuse.io?subject=${encodeURIComponent("Promoted listing - syracuse.io")}`
     );
-    // No price is stated for job posts.
-    await expect(page.getByText(/\$\d/)).toHaveCount(0);
+    // No price is stated for job posts; the only dollar figures are pay.
+    await expect(page.getByText(/\$\d/)).toHaveCount(
+      await page.locator("[data-job]").getByText(/\$\d/).count()
+    );
   });
 
   test("never shows a zero count", async ({ page }) => {
@@ -75,6 +77,22 @@ test.describe("/jobs", () => {
     // Aged-out rows and rows without a web link never render.
     await expect(page.getByText("Old Listing Co")).toHaveCount(0);
     await expect(page.getByText("Broken Co")).toHaveCount(0);
+  });
+
+  test("shows pay and clearance only where the posting states them", async ({
+    page,
+  }) => {
+    await page.goto("/jobs");
+    const row = (company: string) =>
+      page.locator("[data-job]", { hasText: company });
+    await expect(row("Salt City Widgets")).toContainText(
+      "$95k–$120k · US citizens only"
+    );
+    await expect(row("Example Robotics")).toContainText("$110k–$140k");
+    await expect(row("Mohawk Valley Systems")).toContainText(
+      "Secret clearance"
+    );
+    await expect(row("Erie Canal Data")).not.toContainText(/\$|clearance/);
   });
 
   test("each role links out to its posting and is tracked", async ({

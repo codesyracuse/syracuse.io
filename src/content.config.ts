@@ -80,6 +80,8 @@ const jobs = defineCollection({
       added: z.coerce.date(),
       long_distance: z.boolean().default(false),
       promoted: z.boolean().default(false),
+      pay: z.string().default(""),
+      clearance: z.string().default(""),
     })
     .transform((job) => ({
       ...job,
