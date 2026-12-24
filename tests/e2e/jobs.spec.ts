@@ -6,7 +6,7 @@ const ROBOTICS = "/jobs/example-robotics-senior-software-engineer";
 const WIDGETS = "/jobs/salt-city-widgets-software-engineer-platform";
 
 test.describe("/jobs", () => {
-  test("intro, Slack link and the promoted-listing line always render", async ({
+  test("intro, Slack link and the promoted-listing panel always render", async ({
     page,
   }) => {
     await page.goto("/jobs");
@@ -20,19 +20,54 @@ test.describe("/jobs", () => {
     await expect(
       page.getByRole("link", { name: /join the Slack for #jobs/ })
     ).toHaveAttribute("href", "/slack");
-    await expect(
-      page.getByText("Interested in a promoted listing?")
-    ).toBeVisible();
-    const promoted = page.getByRole("link", { name: "email mike@syracuse.io" });
-    await expect(promoted).toHaveAttribute("data-track", "sponsor_contact");
-    await expect(promoted).toHaveAttribute(
-      "href",
-      `mailto:mike@syracuse.io?subject=${encodeURIComponent("Promoted listing - syracuse.io")}`
+    const panel = page.locator("#promote");
+    await expect(panel.getByRole("heading", { level: 2 })).toHaveText(
+      /Promote your listing/
     );
+    await expect(panel).toContainText("a custom writeup");
+    // The address is in the "Post a job" box, not the panel.
+    await expect(panel).not.toContainText("@");
     // No price is stated for job posts; the only dollar figures are pay.
     await expect(page.getByText(/\$\d/)).toHaveCount(
       await page.locator("[data-job]").getByText(/\$\d/).count()
     );
+  });
+
+  test("post a job opens a box with the address to write to", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/jobs");
+    const box = page.getByRole("dialog", { name: "Post a job" });
+    await expect(box).toBeHidden();
+
+    // From the link at the top.
+    await page.getByRole("button", { name: /hiring\? post a job/ }).click();
+    await expect(box).toBeVisible();
+    await expect(box.getByText("mike@syracuse.io")).toBeVisible();
+    const mail = box.getByRole("link", { name: "open in your email app" });
+    await expect(mail).toHaveAttribute(
+      "href",
+      `mailto:mike@syracuse.io?subject=${encodeURIComponent("Post a job on syracuse.io")}`
+    );
+    await expect(mail).toHaveAttribute("data-track", "sponsor_contact");
+    await box.getByRole("button", { name: "copy" }).click();
+    await expect(box.getByRole("button", { name: "copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "mike@syracuse.io"
+    );
+    await page.keyboard.press("Escape");
+    await expect(box).toBeHidden();
+
+    // And from the panel.
+    await page
+      .locator("#promote")
+      .getByRole("button", { name: "post a job" })
+      .click();
+    await expect(box).toBeVisible();
+    await box.getByRole("button", { name: "close" }).click();
+    await expect(box).toBeHidden();
   });
 
   test("never shows a zero count", async ({ page }) => {
