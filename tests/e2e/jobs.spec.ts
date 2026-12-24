@@ -4,6 +4,8 @@ import { test, expect } from "@playwright/test";
 // have a write-up, so they have pages.
 const ROBOTICS = "/jobs/example-robotics-senior-software-engineer";
 const WIDGETS = "/jobs/salt-city-widgets-software-engineer-platform";
+// Closed this week, with a write-up.
+const LIMESTONE = "/jobs/limestone-labs-senior-firmware-engineer";
 
 test.describe("/jobs", () => {
   test("intro, Slack link and the promoted-listing line always render", async ({
@@ -53,11 +55,13 @@ test.describe("/jobs", () => {
       has: page.getByRole("heading", { name: "Around Syracuse" }),
     });
     const titles = await nearby.locator("[data-job] .text-lg").allInnerTexts();
-    // Promoted first, then newest.
+    // Promoted first, then newest, then the ones that just closed.
     expect(titles).toEqual([
       "Senior Software Engineer",
       "Software Engineer, Platform",
       "Software Engineer II (Payments, Billing)",
+      "Senior Firmware Engineer",
+      "Web Developer",
     ]);
     await expect(nearby.locator("[data-job]").first()).toContainText(
       "Promoted"
@@ -80,6 +84,31 @@ test.describe("/jobs", () => {
     // Aged-out rows and rows without a web link never render.
     await expect(page.getByText("Old Listing Co")).toHaveCount(0);
     await expect(page.getByText("Broken Co")).toHaveCount(0);
+  });
+
+  test("tags a role that closed this week, and doesn't link to its posting", async ({
+    page,
+  }) => {
+    await page.goto("/jobs");
+    const row = (company: string) =>
+      page.locator("[data-job]", { hasText: company });
+
+    // "Closed" stands in for "Promoted" and "New".
+    const withPage = row("Limestone Labs");
+    await expect(withPage.getByText("Closed", { exact: true })).toBeVisible();
+    await expect(withPage).not.toContainText(/promoted|new/i);
+    await expect(withPage.getByRole("link")).toHaveAttribute("href", LIMESTONE);
+
+    const noPage = row("Onondaga Outfitters");
+    await expect(noPage.getByText("Closed", { exact: true })).toBeVisible();
+    await expect(noPage.getByRole("link")).toHaveCount(0);
+    await expect(noPage).not.toContainText("apply");
+
+    await expect(
+      row("Example Robotics").getByText("Closed", { exact: true })
+    ).toHaveCount(0);
+    // Gone after the Sunday of the week it closed.
+    await expect(page.getByText("Long Gone Co")).toHaveCount(0);
   });
 
   test("shows pay and clearance only where the posting states them", async ({
@@ -200,10 +229,29 @@ test.describe("A role's page", () => {
     await expect(page.getByRole("heading", { name: /^About / })).toHaveCount(0);
   });
 
+  test("says when the role has closed, with no way to apply and no markup", async ({
+    page,
+  }) => {
+    await page.goto(LIMESTONE);
+    await expect(page).toHaveTitle(/^Closed: Senior Firmware Engineer at/);
+    await expect(page.getByText("This role has closed.")).toBeVisible();
+    await expect(page.getByText(/^marked closed \w{3} \d+/)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "What you'd do" })
+    ).toBeVisible();
+    await expect(
+      page.locator('a[href="https://example.com/jobs/limestone-firmware"]')
+    ).toHaveCount(0);
+    await expect(
+      page.locator('script[type="application/ld+json"]')
+    ).toHaveCount(0);
+  });
+
   test("is in the sitemap", async ({ request }) => {
     const body = await (await request.get("/sitemap.xml")).text();
     expect(body).toContain(`<loc>https://syracuse.io${ROBOTICS}</loc>`);
     expect(body).not.toContain("erie-canal-data");
+    expect(body).not.toContain("limestone-labs");
   });
 
   test("answers 404 with a way back once the role is gone", async ({

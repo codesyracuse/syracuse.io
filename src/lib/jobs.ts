@@ -27,7 +27,10 @@ export const MODE_LABELS: Record<string, string> = {
   remote: "remote",
 };
 
-/** Unexpired jobs at build time. If none, Jobs is hidden from the nav and home. */
+/**
+ * Unexpired jobs at build time, including ones that closed this week
+ * (`closed_on`). If none, Jobs is hidden from the nav and home.
+ */
 export async function getActiveJobs(now = new Date()): Promise<Job[]> {
   return selectActiveJobs(await getCollection("jobs"), now);
 }

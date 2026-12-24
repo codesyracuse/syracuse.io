@@ -29,6 +29,8 @@ export interface JobRow {
   description: string;
   company_url: string;
   company_bio: string;
+  /** YYYY-MM-DD the employer's listing was found gone, or empty while it's open. */
+  closed_on: string;
   /** The last part of the role's address, /jobs/{slug}. */
   page_slug: string;
 }
@@ -114,12 +116,18 @@ export function jobSlug(company: string, title: string): string {
 /**
  * Addresses come from the company and title, so correcting a link doesn't
  * move the page. When two roles share both, the older one keeps the plain
- * address and the other gets its id on the end.
+ * address and the other gets its id on the end. A closed role gives way to an
+ * open one, so a reposted role isn't stuck with the longer address.
  */
 function addSlugs(jobs: Omit<JobRow, "page_slug">[]): JobRow[] {
   const taken = new Set<string>();
   const slugs = new Map<string, string>();
-  for (const job of [...jobs].sort((a, b) => a.added.localeCompare(b.added))) {
+  const order = [...jobs].sort(
+    (a, b) =>
+      Number(a.closed_on !== "") - Number(b.closed_on !== "") ||
+      a.added.localeCompare(b.added)
+  );
+  for (const job of order) {
     const plain = jobSlug(job.company, job.title) || job.id;
     const slug = taken.has(plain) ? `${plain}-${job.id.slice(4)}` : plain;
     taken.add(slug);
@@ -162,6 +170,9 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
     if (Object.values(job).some((v) => v === "")) continue;
     if (!/^https?:\/\//i.test(url)) continue;
     if (!ISO_DAY.test(added)) continue;
+    // A closed role with a date we can't read is left off, never shown as open.
+    const closedOn = col(r, "closed_on");
+    if (closedOn && !ISO_DAY.test(closedOn)) continue;
     const id = idFor(url);
     if (seen.has(id)) continue;
     seen.add(id);
@@ -186,6 +197,7 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
       description: col(r, "description"),
       company_url: /^https?:\/\//i.test(companyUrl) ? companyUrl : "",
       company_bio: col(r, "company_bio"),
+      closed_on: closedOn,
     });
   }
   if (jobs.length > MAX_JOBS) {

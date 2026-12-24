@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { localDateKey } from "../../src/lib/events/format";
 
 /** In the sheet's plain-text format; see src/lib/job-description.ts. */
 const DESCRIPTION = `This made-up company needs an engineer to write software for its made-up products. You'd work with a small team <in Syracuse> & talk to customers.
@@ -27,6 +28,7 @@ export function writeJobsFixture(
 ): string {
   const day = (offset: number) =>
     new Date(Date.now() - offset * 86_400_000).toISOString().slice(0, 10);
+  const today = localDateKey(new Date());
   const rows = [
     [
       "title",
@@ -44,6 +46,7 @@ export function writeJobsFixture(
       "description",
       "company_url",
       "company_bio",
+      "closed_on",
     ],
     [
       "Senior Software Engineer",
@@ -61,6 +64,7 @@ export function writeJobsFixture(
       DESCRIPTION,
       "https://example.com/",
       "Example Robotics is a made-up company that builds robots for tests.",
+      "",
     ],
     [
       "Software Engineer, Platform",
@@ -78,6 +82,7 @@ export function writeJobsFixture(
       DESCRIPTION,
       "",
       "",
+      "",
     ],
     [
       "Software Engineer II (Payments, Billing)",
@@ -87,6 +92,7 @@ export function writeJobsFixture(
       "https://example.com/jobs/erie-payments",
       day(15),
       "no",
+      "",
       "",
       "",
       "",
@@ -112,6 +118,62 @@ export function writeJobsFixture(
       "",
       "",
       "",
+      "",
+    ],
+    // Closed today, so still up with a tag whatever day the tests run.
+    [
+      "Senior Firmware Engineer",
+      "Limestone Labs",
+      "Syracuse, NY",
+      "onsite",
+      "https://example.com/jobs/limestone-firmware",
+      day(1),
+      "no",
+      "yes",
+      "$100k-$130k",
+      "",
+      day(30),
+      "full-time",
+      DESCRIPTION,
+      "",
+      "",
+      today,
+    ],
+    [
+      "Web Developer",
+      "Onondaga Outfitters",
+      "Syracuse, NY",
+      "onsite",
+      "https://example.com/jobs/outfitters-web",
+      day(12),
+      "no",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      today,
+    ],
+    [
+      "Software Engineer (closed last week)",
+      "Long Gone Co",
+      "Syracuse, NY",
+      "onsite",
+      "https://example.com/jobs/long-gone",
+      day(30),
+      "no",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      day(8),
     ],
     [
       "Software Engineer (stale)",
@@ -129,6 +191,7 @@ export function writeJobsFixture(
       "",
       "",
       "",
+      "",
     ],
     [
       "Software Engineer (bad link)",
@@ -138,6 +201,7 @@ export function writeJobsFixture(
       "javascript:alert(1)",
       day(1),
       "no",
+      "",
       "",
       "",
       "",
