@@ -22,6 +22,8 @@ export function writeJobsFixture(
       "added",
       "long_distance",
       "promoted",
+      "pay",
+      "clearance",
     ],
     [
       "Senior Software Engineer",
@@ -32,6 +34,8 @@ export function writeJobsFixture(
       day(20),
       "no",
       "yes",
+      "$110k-$140k",
+      "",
     ],
     [
       "Software Engineer, Platform",
@@ -42,6 +46,8 @@ export function writeJobsFixture(
       day(2),
       "no",
       "",
+      "$95k-$120k",
+      "US citizens only",
     ],
     [
       "Software Engineer II (Payments, Billing)",
@@ -51,6 +57,8 @@ export function writeJobsFixture(
       "https://example.com/jobs/erie-payments",
       day(15),
       "no",
+      "",
+      "",
       "",
     ],
     [
@@ -62,6 +70,8 @@ export function writeJobsFixture(
       day(10),
       "yes",
       "",
+      "",
+      "Secret clearance",
     ],
     [
       "Software Engineer (stale)",
@@ -72,6 +82,8 @@ export function writeJobsFixture(
       day(70),
       "no",
       "",
+      "",
+      "",
     ],
     [
       "Software Engineer (bad link)",
@@ -81,6 +93,8 @@ export function writeJobsFixture(
       "javascript:alert(1)",
       day(1),
       "no",
+      "",
+      "",
       "",
     ],
   ];

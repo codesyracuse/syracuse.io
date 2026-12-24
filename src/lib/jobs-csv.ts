@@ -17,6 +17,10 @@ export interface JobRow {
   added: string;
   long_distance: boolean;
   promoted: boolean;
+  /** As the posting states it, like "$92k–$160k". Empty when it doesn't. */
+  pay: string;
+  /** Clearance or citizenship the posting asks for. Empty when none. */
+  clearance: string;
 }
 
 const REQUIRED = ["title", "company", "location", "url", "added"] as const;
@@ -70,6 +74,12 @@ export function parseCsv(text: string): string[][] {
 
 const yes = (v: string | undefined) =>
   ["yes", "y", "true", "1", "x"].includes((v ?? "").trim().toLowerCase());
+
+/** Pay as shown on the site. Text with no figure in it ("competitive") is dropped. */
+function payText(v: string): string {
+  if (!/\d/.test(v)) return "";
+  return v.replace(/\s+/g, " ").replace(/ ?- ?(?=\$?\d)/g, "–");
+}
 
 /** A stable id from the listing URL, so a row keeps its id when edited. */
 function idFor(url: string): string {
@@ -126,6 +136,8 @@ export function rowsToJobs(rows: string[][]): JobRow[] {
         : "unknown",
       long_distance: yes(col(r, "long_distance")),
       promoted: yes(col(r, "promoted")),
+      pay: payText(col(r, "pay")),
+      clearance: col(r, "clearance").replace(/\s+/g, " "),
     });
   }
   if (jobs.length > MAX_JOBS) {

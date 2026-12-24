@@ -97,6 +97,11 @@ const promotedMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent("Promote
                     {MODE_LABELS[data.work_mode] &&
                       ` · ${MODE_LABELS[data.work_mode]}`}
                   </span>
+                  {(data.pay || data.clearance) && (
+                    <span class="mt-0.5 block font-mono text-[13px]">
+                      {[data.pay, data.clearance].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
                 </span>
                 {data.promoted && (
                   <span class="rounded-[3px] border border-muted px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
