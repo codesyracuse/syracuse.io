@@ -120,7 +120,7 @@ export function writeJobsFixture(
       "",
       "",
     ],
-    // Closed today, so still up with a tag whatever day the tests run.
+    // Closed today, so still up with a tag.
     [
       "Senior Firmware Engineer",
       "Limestone Labs",
@@ -158,7 +158,7 @@ export function writeJobsFixture(
       today,
     ],
     [
-      "Software Engineer (closed last week)",
+      "Software Engineer (closed long ago)",
       "Long Gone Co",
       "Syracuse, NY",
       "onsite",
@@ -173,7 +173,7 @@ export function writeJobsFixture(
       "",
       "",
       "",
-      day(8),
+      day(12),
     ],
     [
       "Software Engineer (stale)",

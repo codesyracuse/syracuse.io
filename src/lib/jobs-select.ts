@@ -10,16 +10,22 @@ interface JobLike {
   };
 }
 
-/** The Sunday that ends the week a date-only value falls in. */
-function endOfWeek(day: Date): Date {
-  const daysLeft = (7 - day.getUTCDay()) % 7;
-  return new Date(day.getTime() + daysLeft * 86_400_000);
+/**
+ * The spreadsheet decides when a closed job comes down, at the weekly refresh.
+ * This is a safety net if a refresh is missed.
+ */
+const CLOSED_DAYS = 10;
+
+/** The last day a closed job can stay up; `closed_on` is a date-only value. */
+function lastClosedDay(closedOn: Date): string {
+  return calendarDay(new Date(closedOn.getTime() + CLOSED_DAYS * 86_400_000));
 }
 
 /**
  * Unexpired jobs, promoted first, then newest. `expires` is a date-only value
  * and a job stays up through that whole calendar day in Syracuse. A closed
- * job stays up, after the open ones, through the Sunday of the week it closed.
+ * job comes after the open ones, and stays until its row is taken off the
+ * board or CLOSED_DAYS have passed.
  */
 export function selectActiveJobs<T extends JobLike>(
   jobs: T[],
@@ -30,7 +36,7 @@ export function selectActiveJobs<T extends JobLike>(
     .filter(
       ({ data }) =>
         calendarDay(data.expires) >= today &&
-        (!data.closed_on || calendarDay(endOfWeek(data.closed_on)) >= today)
+        (!data.closed_on || lastClosedDay(data.closed_on) >= today)
     )
     .sort(
       (a, b) =>

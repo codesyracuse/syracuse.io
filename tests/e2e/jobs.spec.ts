@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 // have a write-up, so they have pages.
 const ROBOTICS = "/jobs/example-robotics-senior-software-engineer";
 const WIDGETS = "/jobs/salt-city-widgets-software-engineer-platform";
-// Closed this week, with a write-up.
+// Just closed, with a write-up.
 const LIMESTONE = "/jobs/limestone-labs-senior-firmware-engineer";
 
 test.describe("/jobs", () => {
@@ -86,7 +86,7 @@ test.describe("/jobs", () => {
     await expect(page.getByText("Broken Co")).toHaveCount(0);
   });
 
-  test("tags a role that closed this week, and doesn't link to its posting", async ({
+  test("tags a role that just closed, and doesn't link to its posting", async ({
     page,
   }) => {
     await page.goto("/jobs");
@@ -107,7 +107,7 @@ test.describe("/jobs", () => {
     await expect(
       row("Example Robotics").getByText("Closed", { exact: true })
     ).toHaveCount(0);
-    // Gone after the Sunday of the week it closed.
+    // Off the board 10 days after closing, even if its row is still there.
     await expect(page.getByText("Long Gone Co")).toHaveCount(0);
   });
 

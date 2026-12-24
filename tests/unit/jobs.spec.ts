@@ -65,26 +65,27 @@ test.describe("selectActiveJobs", () => {
     ]);
   });
 
-  test("a closed job stays, after the open ones, through that week's Sunday", () => {
+  test("a closed job stays, after the open ones, for up to 10 days", () => {
     const closed = (title: string, day: string) => {
       const j = job(title, "2026-10-10", "2026-12-09", true);
       return { data: { ...j.data, closed_on: new Date(day) } };
     };
     const jobs = [
-      closed("closed-thursday", "2026-10-15"),
-      closed("closed-sunday", "2026-10-18"),
+      closed("closed-first", "2026-10-15"),
+      closed("closed-later", "2026-10-18"),
       job("open", "2026-10-01", "2026-11-30"),
     ];
     const titles = (now: string) =>
       selectActiveJobs(jobs, new Date(now)).map((j) => j.data.title);
-    // Sunday Oct 18, late that evening in Syracuse.
-    expect(titles("2026-10-19T03:30:00Z")).toEqual([
+    // Sunday Oct 25, late that evening in Syracuse.
+    expect(titles("2026-10-26T03:30:00Z")).toEqual([
       "open",
-      "closed-sunday",
-      "closed-thursday",
+      "closed-first",
+      "closed-later",
     ]);
-    // Monday's 5am build.
-    expect(titles("2026-10-19T09:00:00Z")).toEqual(["open"]);
+    // The next morning's build is past the first one's 10 days.
+    expect(titles("2026-10-26T09:00:00Z")).toEqual(["open", "closed-later"]);
+    expect(titles("2026-10-29T09:00:00Z")).toEqual(["open"]);
   });
 
   test("an empty list stays empty", () => {

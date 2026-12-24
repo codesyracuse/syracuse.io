@@ -28,7 +28,7 @@ export const MODE_LABELS: Record<string, string> = {
 };
 
 /**
- * Unexpired jobs at build time, including ones that closed this week
+ * Unexpired jobs at build time, including ones that just closed
  * (`closed_on`). If none, Jobs is hidden from the nav and home.
  */
 export async function getActiveJobs(now = new Date()): Promise<Job[]> {
