@@ -42,7 +42,7 @@ const dated = data.posted
 ---
 
 <BaseLayout
-  title={`${data.title} at ${data.company}, ${data.location} · syracuse.io`}
+  title={`${data.closed_on ? "Closed: " : ""}${data.title} at ${data.company}, ${data.location} · syracuse.io`}
   description={metaDescription(data.description)}
   jsonLd={jsonLd ? [jsonLd] : []}
 >
@@ -60,15 +60,30 @@ const dated = data.posted
     <div
       class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-cream/20 pt-6"
     >
-      <a
-        {...apply}
-        class="btn btn-primary min-h-[48px] px-6 py-3.5 text-[15px]"
-      >
-        apply on their site →
-      </a>
-      <p class="font-mono text-[13px] text-cream/70">
-        {data.promoted ? `${dated} · promoted listing` : dated}
-      </p>
+      {
+        data.closed_on ? (
+          <>
+            <p class="text-lg font-bold">
+              This role has closed. You can't apply for it any more.
+            </p>
+            <p class="font-mono text-[13px] text-cream/70">
+              marked closed {dateOnlyLabel(data.closed_on)}
+            </p>
+          </>
+        ) : (
+          <>
+            <a
+              {...apply}
+              class="btn btn-primary min-h-[48px] px-6 py-3.5 text-[15px]"
+            >
+              apply on their site →
+            </a>
+            <p class="font-mono text-[13px] text-cream/70">
+              {data.promoted ? `${dated} · promoted listing` : dated}
+            </p>
+          </>
+        )
+      }
     </div>
   </section>
 
@@ -97,13 +112,26 @@ const dated = data.posted
             )
           )
         }
-        <p class="mt-10 border-t border-espresso/20 pt-5 text-base text-muted">
-          This is our summary. The employer's own posting has the full details,
-          and it's where you apply.
-        </p>
-        <p class="mt-3">
-          <a {...apply} class="font-bold">read the full posting →</a>
-        </p>
+        {
+          data.closed_on ? (
+            <p class="mt-10 border-t border-espresso/20 pt-5 text-base text-muted">
+              This is our summary of the employer's posting from before it
+              closed. This page comes down at the board's next weekly refresh.
+            </p>
+          ) : (
+            <>
+              <p class="mt-10 border-t border-espresso/20 pt-5 text-base text-muted">
+                This is our summary. The employer's own posting has the full
+                details, and it's where you apply.
+              </p>
+              <p class="mt-3">
+                <a {...apply} class="font-bold">
+                  read the full posting →
+                </a>
+              </p>
+            </>
+          )
+        }
       </div>
 
       {

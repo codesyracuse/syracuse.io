@@ -98,6 +98,7 @@ interface JobPostingData {
   posted?: Date;
   job_type: string;
   description: string;
+  closed_on?: Date;
 }
 
 const EMPLOYMENT_TYPES: Record<string, string> = {
@@ -114,7 +115,7 @@ const MIN_DESCRIPTION = 400;
 
 /**
  * schema.org JobPosting, which makes a role's page eligible for Google's job
- * search. Undefined unless we have everything Google requires: the date the
+ * search. Undefined once the role has closed, and unless we have everything Google requires: the date the
  * employer posted it (never the day we listed it), a full description and a
  * "City, ST" location. Pay is part of the description but not baseSalary,
  * which Google only accepts from the employer.
@@ -122,7 +123,12 @@ const MIN_DESCRIPTION = 400;
  */
 export function jobPostingJsonLd(job: JobPostingData, pageUrl: string) {
   const place = job.location.match(/^(.+),\s*([A-Z]{2})$/);
-  if (!job.posted || !place || job.description.length < MIN_DESCRIPTION) {
+  if (
+    job.closed_on ||
+    !job.posted ||
+    !place ||
+    job.description.length < MIN_DESCRIPTION
+  ) {
     return undefined;
   }
   const facts = [

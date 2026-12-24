@@ -27,7 +27,7 @@ export const GET: APIRoute = async () => {
     "/sponsor",
     "/code-of-conduct",
     "/privacy",
-    ...jobs.flatMap((j) => jobPath(j.data) ?? []),
+    ...jobs.flatMap((j) => (j.data.closed_on ? [] : (jobPath(j.data) ?? []))),
   ];
   const today = localDateKey(new Date());
   const urls = [

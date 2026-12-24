@@ -90,6 +90,10 @@ const jobs = defineCollection({
       description: z.string().default(""),
       company_url: z.string().default(""),
       company_bio: z.string().default(""),
+      closed_on: z
+        .string()
+        .transform((d) => (d ? new Date(d) : undefined))
+        .optional(),
       page_slug: z.string(),
     })
     .transform((job) => ({

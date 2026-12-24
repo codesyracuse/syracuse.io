@@ -65,6 +65,29 @@ test.describe("selectActiveJobs", () => {
     ]);
   });
 
+  test("a closed job stays, after the open ones, for up to 10 days", () => {
+    const closed = (title: string, day: string) => {
+      const j = job(title, "2026-10-10", "2026-12-09", true);
+      return { data: { ...j.data, closed_on: new Date(day) } };
+    };
+    const jobs = [
+      closed("closed-first", "2026-10-15"),
+      closed("closed-later", "2026-10-18"),
+      job("open", "2026-10-01", "2026-11-30"),
+    ];
+    const titles = (now: string) =>
+      selectActiveJobs(jobs, new Date(now)).map((j) => j.data.title);
+    // Sunday Oct 25, late that evening in Syracuse.
+    expect(titles("2026-10-26T03:30:00Z")).toEqual([
+      "open",
+      "closed-first",
+      "closed-later",
+    ]);
+    // The next morning's build is past the first one's 10 days.
+    expect(titles("2026-10-26T09:00:00Z")).toEqual(["open", "closed-later"]);
+    expect(titles("2026-10-29T09:00:00Z")).toEqual(["open"]);
+  });
+
   test("an empty list stays empty", () => {
     expect(selectActiveJobs([], NOW)).toEqual([]);
   });
@@ -148,6 +171,18 @@ test.describe("rowsToJobs", () => {
     expect(plain).toMatchObject({ pay: "", clearance: "" });
   });
 
+  test("reads the day a role closed, and skips one it can't read", () => {
+    const closed = (on: string) =>
+      rowsToJobs(
+        parseCsv(
+          `${HEADER},closed_on\nSE,Acme,Syracuse,onsite,https://example.com/1,2026-12-08,no,,${on}`
+        )
+      );
+    expect(closed("2026-12-23")[0].closed_on).toBe("2026-12-23");
+    expect(closed("")[0].closed_on).toBe("");
+    expect(closed("12/23/2026")).toEqual([]);
+  });
+
   test("skips incomplete rows, non-web links, bad dates and duplicates", () => {
     const jobs = rowsToJobs(
       rows(
@@ -212,6 +247,20 @@ test.describe("Job page addresses", () => {
     expect(older.page_slug).toBe("acme-se");
     expect(newer.page_slug).toMatch(/^acme-se-[0-9a-z]+$/);
   });
+
+  test("a reposted role gets the plain one from the closed posting", () => {
+    const [reposted, closed] = rowsToJobs(
+      parseCsv(
+        [
+          `${HEADER},closed_on`,
+          "SE,Acme,Syracuse,,https://example.com/2,2026-12-23,no,,",
+          "SE,Acme,Syracuse,,https://example.com/1,2026-12-08,no,,2026-12-22",
+        ].join("\n")
+      )
+    );
+    expect(reposted.page_slug).toBe("acme-se");
+    expect(closed.page_slug).toMatch(/^acme-se-[0-9a-z]+$/);
+  });
 });
 
 test.describe("Job descriptions", () => {
@@ -274,6 +323,15 @@ test.describe("jobPostingJsonLd", () => {
     });
     expect(ld.description).toContain("Pay: $90k–$100k");
     expect(ld).not.toHaveProperty("baseSalary");
+  });
+
+  test("is left out once the role has closed", () => {
+    expect(
+      jobPostingJsonLd(
+        { ...job, closed_on: new Date("2026-12-23") },
+        "https://syracuse.io/jobs/x"
+      )
+    ).toBe(undefined);
   });
 
   test("is left out when a required fact is missing", () => {
