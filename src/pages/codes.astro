@@ -192,8 +192,8 @@ const leadPhotos = await getPhotos("codes:lead");
     <dl class="mt-2 max-w-[40rem]">
       {
         stats.map((stat) => (
-          <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-espresso/20 py-3">
-            <dt class="w-[200px] font-mono text-[13px] text-muted">
+          <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-ink/20 py-3">
+            <dt class="w-[200px] font-mono text-[13px] text-soft">
               {stat.label}
             </dt>
             <dd class="m-0 flex-[1_1_200px] font-mono font-bold">
@@ -221,11 +221,11 @@ const leadPhotos = await getPhotos("codes:lead");
     </ul>
   </section>
 
-  <section class="mt-6 bg-sand">
+  <section class="mt-6 bg-band">
     <div class="wrap flex flex-wrap items-center justify-between gap-5 py-11">
       <div class="flex-[1_1_320px]">
         <h2 class="mb-1 text-[22px] font-extrabold">Have an idea?</h2>
-        <p class="text-base text-muted">Tell us what you have in mind.</p>
+        <p class="text-base text-soft">Tell us what you have in mind.</p>
       </div>
       <a
         href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("An idea for syracuse.io")}`}
@@ -256,8 +256,8 @@ const leadPhotos = await getPhotos("codes:lead");
     <dl class="mt-2 max-w-[40rem]">
       {
         board.map((member) => (
-          <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-espresso/20 py-3">
-            <dt class="w-[120px] font-mono text-[13px] text-muted">
+          <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-ink/20 py-3">
+            <dt class="w-[120px] font-mono text-[13px] text-soft">
               {member.role.toLowerCase()}
             </dt>
             <dd class="m-0 flex flex-[1_1_260px] items-center gap-2">
@@ -265,7 +265,7 @@ const leadPhotos = await getPhotos("codes:lead");
               <a
                 href={member.linkedin}
                 aria-label={`${member.name} on LinkedIn`}
-                class="text-muted hover:text-espresso"
+                class="text-soft hover:text-ink"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -288,18 +288,18 @@ const leadPhotos = await getPhotos("codes:lead");
     <SectionHead title="Legal" />
     <dl class="mt-2 max-w-[40rem]">
       <div
-        class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-espresso/20 py-3"
+        class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-ink/20 py-3"
       >
-        <dt class="w-[120px] font-mono text-[13px] text-muted">name</dt>
+        <dt class="w-[120px] font-mono text-[13px] text-soft">name</dt>
         <dd class="m-0 flex-[1_1_260px]">
           Coalition of Digital Engagement in Syracuse, Inc. (CODE Syracuse), a
           501(c)(3) nonprofit
         </dd>
       </div>
       <div
-        class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-espresso/20 py-3"
+        class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-ink/20 py-3"
       >
-        <dt class="w-[120px] font-mono text-[13px] text-muted">EIN</dt>
+        <dt class="w-[120px] font-mono text-[13px] text-soft">EIN</dt>
         <dd class="m-0 flex-[1_1_260px] font-mono">85-2136324</dd>
       </div>
     </dl>
