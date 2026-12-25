@@ -50,19 +50,19 @@
   }
 
   body {
-    @apply bg-paper font-sans text-[17px] leading-[1.55] text-espresso;
+    @apply bg-page font-sans text-[17px] leading-[1.55] text-ink;
   }
 
   a {
-    @apply text-rust;
+    @apply text-link;
   }
 
   a:hover {
-    @apply text-espresso;
+    @apply text-ink;
   }
 
   ::placeholder {
-    @apply text-muted/60;
+    @apply text-soft/60;
   }
 
   ::selection {
@@ -112,23 +112,23 @@
     @apply border-cream text-cream;
   }
 
-  /* Outline on light backgrounds: paper and the sand bands. */
+  /* Outline on the page and the alternate bands. */
   .btn-outline {
-    @apply border border-espresso text-espresso;
+    @apply border border-ink text-ink;
   }
 
   .btn-outline:hover {
-    @apply bg-espresso text-cream;
+    @apply bg-ink text-page;
   }
 
   .card {
-    @apply rounded border-2 border-espresso;
+    @apply rounded border-2 border-ink;
   }
 
   /* Cards that are links carry a hard offset edge; static cards don't. */
   a.card {
     box-shadow: 4px 4px 0 var(--cs-ember);
-    @apply block text-espresso no-underline;
+    @apply block text-ink no-underline;
   }
 
   /* The three bands: amber, orange, ember from the top, flat with hard edges.
@@ -221,7 +221,7 @@ pre {
 
   body,
   .bg-espresso,
-  .bg-sand {
+  .bg-band {
     background: #fff !important;
     color: var(--cs-espresso) !important;
   }

@@ -122,12 +122,12 @@ const ways = [
               {way.name}
             </h3>
             <dl class="mt-3 flex-1 text-base">
-              <dt class="font-mono text-[13px] text-muted">you give</dt>
+              <dt class="font-mono text-[13px] text-soft">you give</dt>
               <dd class="m-0 mb-3">{way.give}</dd>
-              <dt class="font-mono text-[13px] text-muted">you get</dt>
+              <dt class="font-mono text-[13px] text-soft">you get</dt>
               <dd class="m-0">{way.get}</dd>
             </dl>
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-espresso/20 pt-3">
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink/20 pt-3">
               <span class="font-mono text-sm font-bold">{way.price}</span>
               <a
                 href={sponsorMail(way.name)}
@@ -143,7 +143,7 @@ const ways = [
         ))
       }
     </div>
-    <p class="mt-6 max-w-[40rem] text-base text-muted">
+    <p class="mt-6 max-w-[40rem] text-base text-soft">
       Want something that isn't listed, like sponsoring a workshop or a series?
       Ask. We're flexible.
     </p>
@@ -157,7 +157,7 @@ const ways = [
         partners.length < OPEN_SLOT_BELOW && (
           <a
             href="#annual-partner"
-            class="rounded border-2 border-dashed border-muted/50 px-5 py-2 font-mono text-sm font-bold text-muted no-underline hover:border-espresso hover:text-espresso"
+            class="rounded border-2 border-dashed border-soft/50 px-5 py-2 font-mono text-sm font-bold text-soft no-underline hover:border-ink hover:text-ink"
           >
             your company here →
           </a>
@@ -187,13 +187,13 @@ const ways = [
     >
   </section>
 
-  <section class="mt-6 bg-sand">
+  <section class="mt-6 bg-band">
     <div class="wrap flex flex-wrap items-center justify-between gap-5 py-11">
       <div class="flex-[1_1_320px]">
         <h2 class="mb-1 text-[22px] font-extrabold">
           Want to host, sponsor or partner?
         </h2>
-        <p class="text-base text-muted">
+        <p class="text-base text-soft">
           Email us. Replies usually come within a few days.
         </p>
       </div>
@@ -220,7 +220,7 @@ const ways = [
       loading="lazy"
       class="hidden h-11 w-auto flex-none print:block"
     />
-    <p class="font-mono text-[13px] text-muted">
+    <p class="font-mono text-[13px] text-soft">
       Coalition of Digital Engagement in Syracuse, Inc. · 501(c)(3) · EIN
       85-2136324
     </p>

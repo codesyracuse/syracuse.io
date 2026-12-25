@@ -22,7 +22,7 @@ const meta = [
 
 <a
   {...eventLinkAttrs(event)}
-  class="flex flex-wrap items-center gap-x-7 gap-y-2 border-b border-espresso/20 py-[18px] text-espresso no-underline hover:bg-sand/50 hover:text-espresso"
+  class="flex flex-wrap items-center gap-x-7 gap-y-2 border-b border-ink/20 py-[18px] text-ink no-underline hover:bg-band/50 hover:text-ink"
 >
   <span class="w-[120px] font-mono text-[15px] font-bold tabular-nums"
     >{rowDate(event.start)}</span
@@ -30,11 +30,11 @@ const meta = [
   <span
     class:list={[
       "flex-[1_1_240px]",
-      showSeries ? "text-lg font-bold" : "font-mono text-[13px] text-muted",
+      showSeries ? "text-lg font-bold" : "font-mono text-[13px] text-soft",
     ]}
   >
     {showSeries ? (event.seriesName ?? "Community event") : meta}
   </span>
-  {showSeries && <span class="font-mono text-[13px] text-muted">{meta}</span>}
-  <span class="font-mono text-[13px] font-bold text-rust">RSVP →</span>
+  {showSeries && <span class="font-mono text-[13px] text-soft">{meta}</span>}
+  <span class="font-mono text-[13px] font-bold text-link">RSVP →</span>
 </a>
