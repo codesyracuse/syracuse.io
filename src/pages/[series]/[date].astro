@@ -160,7 +160,7 @@ const description = `${data.name} on ${longDate}, ${time}${
         </p>
 
         <h2 class="section-title mb-2.5 mt-11">Your first time</h2>
-        <dl class="border-t-2 border-espresso">
+        <dl class="border-t-2 border-ink">
           {
             (
               [
@@ -171,8 +171,8 @@ const description = `${data.name} on ${longDate}, ${time}${
                 ["bring", first.bring],
               ] as const
             ).map(([label, value]) => (
-              <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-espresso/20 py-3">
-                <dt class="w-[90px] font-mono text-[13px] text-muted">
+              <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-ink/20 py-3">
+                <dt class="w-[90px] font-mono text-[13px] text-soft">
                   {label}
                 </dt>
                 <dd class="m-0 flex-[1_1_260px]">
@@ -197,7 +197,7 @@ const description = `${data.name} on ${longDate}, ${time}${
                 NY{venue.postal_code && ` ${venue.postal_code}`}
               </div>
               {venue.notes && (
-                <div class="mt-1.5 text-[15px] text-muted">
+                <div class="mt-1.5 text-[15px] text-soft">
                   <Tbd value={venue.notes} label="parking / entry note" />
                 </div>
               )}
@@ -210,7 +210,7 @@ const description = `${data.name} on ${longDate}, ${time}${
                 </a>
               )}
               {hostNames && (
-                <div class="mt-3.5 border-t border-espresso/20 pt-3 text-sm text-muted">
+                <div class="mt-3.5 border-t border-ink/20 pt-3 text-sm text-soft">
                   Hosted by {hostNames}. Thank you.
                 </div>
               )}
@@ -243,11 +243,11 @@ const description = `${data.name} on ${longDate}, ${time}${
     </div>
   </section>
 
-  <section class="bg-sand">
+  <section class="bg-band">
     <div class="wrap flex flex-wrap items-center justify-between gap-5 py-11">
       <div class="flex-[1_1_320px]">
         <h2 class="mb-1 text-[22px] font-extrabold">Can't make this one?</h2>
-        <p class="text-base text-muted">
+        <p class="text-base text-soft">
           There's one every month. Join the local Slack, or get one email a
           month with what's coming up.
         </p>

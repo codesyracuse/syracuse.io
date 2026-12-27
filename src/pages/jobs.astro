@@ -78,7 +78,7 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
       <button
         type="button"
         popovertarget="post-job"
-        class="cursor-pointer text-rust hover:text-espresso"
+        class="cursor-pointer text-link hover:text-ink"
         >hiring? post a job →</button
       >
     </p>
@@ -87,11 +87,11 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
   {
     groups.map((group) => (
       <section class="wrap pb-6 pt-6" aria-labelledby={group.id}>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-espresso pb-2.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-ink pb-2.5">
           <h2 id={group.id} class="section-title">
             {group.title}
           </h2>
-          <span class="font-mono text-[13px] text-muted">{group.note}</span>
+          <span class="font-mono text-[13px] text-soft">{group.note}</span>
         </div>
         <ul class="m-0 list-none p-0">
           {group.jobs.map(({ data }) => {
@@ -99,24 +99,24 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
             // A closed role with no page has nowhere to go.
             const Row = link ? "a" : "div";
             return (
-              <li class="border-b border-espresso/20" data-job>
+              <li class="border-b border-ink/20" data-job>
                 <Row
                   {...link}
                   class:list={[
-                    "group flex flex-wrap items-center gap-x-7 gap-y-2 py-[18px] text-espresso no-underline",
-                    link && "hover:bg-sand/50 hover:text-espresso",
+                    "group flex flex-wrap items-center gap-x-7 gap-y-2 py-[18px] text-ink no-underline",
+                    link && "hover:bg-band/50 hover:text-ink",
                   ]}
                 >
                   <span class="flex-[1_1_320px]">
                     <span
                       class:list={[
                         "block text-lg font-bold leading-snug",
-                        data.closed_on && "text-muted",
+                        data.closed_on && "text-soft",
                       ]}
                     >
                       {data.title}
                     </span>
-                    <span class="mt-0.5 block font-mono text-[13px] text-muted">
+                    <span class="mt-0.5 block font-mono text-[13px] text-soft">
                       {data.company} · {data.location}
                       {MODE_LABELS[data.work_mode] &&
                         ` · ${MODE_LABELS[data.work_mode]}`}
@@ -128,25 +128,25 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
                     )}
                   </span>
                   {data.closed_on ? (
-                    <span class="rounded-[3px] bg-espresso px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-cream">
+                    <span class="rounded-[3px] bg-ink px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-page">
                       Closed
                     </span>
                   ) : data.promoted ? (
-                    <span class="rounded-[3px] border border-muted px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                    <span class="rounded-[3px] border border-soft px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-soft">
                       Promoted
                     </span>
                   ) : (
                     now - data.added.getTime() < NEW_MS && (
-                      <span class="rounded-[3px] border border-rust px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-rust">
+                      <span class="rounded-[3px] border border-link px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-link">
                         New
                       </span>
                     )
                   )}
-                  <span class="font-mono text-[13px] text-muted">
+                  <span class="font-mono text-[13px] text-soft">
                     added {dateOnlyLabel(data.added)}
                   </span>
                   {link && (
-                    <span class="font-mono text-[13px] font-bold text-rust group-hover:underline">
+                    <span class="font-mono text-[13px] font-bold text-link group-hover:underline">
                       {jobPath(data) ? "details →" : "apply →"}
                     </span>
                   )}
@@ -162,7 +162,7 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
   <section class="wrap pb-16 pt-8">
     {
       jobs.length > 0 && (
-        <p class="mb-3 max-w-[40rem] text-base text-muted">
+        <p class="mb-3 max-w-[40rem] text-base text-soft">
           You apply on the employer's own site. Spot a role that's filled, or
           know a good one we missed? Tell us in #jobs.
         </p>
@@ -170,7 +170,7 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
     }
     <div
       id="promote"
-      class="mt-10 flex scroll-mt-6 flex-wrap items-end justify-between gap-x-12 gap-y-7 rounded bg-espresso p-6 text-cream shadow-[6px_6px_0_var(--cs-ember)] sm:p-10"
+      class="mt-10 flex scroll-mt-6 flex-wrap items-end justify-between gap-x-12 gap-y-7 rounded border border-cream/20 bg-espresso p-6 text-cream shadow-[6px_6px_0_var(--cs-ember)] sm:p-10"
     >
       <div class="flex-[1_1_420px]">
         <h2
@@ -205,7 +205,7 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
     id="post-job"
     popover
     aria-labelledby="post-job-title"
-    class="card m-auto w-[min(30rem,calc(100%-3rem))] bg-paper p-6 text-espresso shadow-[6px_6px_0_var(--cs-ember)] backdrop:bg-espresso/60"
+    class="card m-auto w-[min(30rem,calc(100%-3rem))] bg-page p-6 text-ink shadow-[6px_6px_0_var(--cs-ember)] backdrop:bg-espresso/60"
   >
     <div class="flex items-center justify-between gap-4">
       <h2 id="post-job-title" class="section-title">Post a job</h2>
@@ -213,7 +213,7 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
         type="button"
         popovertarget="post-job"
         popovertargetaction="hide"
-        class="-mr-2 min-h-[44px] cursor-pointer px-2 font-mono text-sm text-muted hover:text-espresso"
+        class="-mr-2 min-h-[44px] cursor-pointer px-2 font-mono text-sm text-soft hover:text-ink"
         >close</button
       >
     </div>
@@ -222,7 +222,7 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
       are picked by hand. No recruiters.
     </p>
     <div
-      class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[3px] bg-sand py-2 pl-4 pr-2"
+      class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[3px] bg-band py-2 pl-4 pr-2"
     >
       <span data-post-email class="py-2 font-mono text-[15px]"
         >{MIKE_EMAIL}</span
@@ -234,7 +234,7 @@ const postMail = `mailto:${MIKE_EMAIL}?subject=${encodeURIComponent(postSubject)
         ><span aria-live="polite">copy</span></button
       >
     </div>
-    <p class="mt-2 font-mono text-[13px] text-muted">subject: {postSubject}</p>
+    <p class="mt-2 font-mono text-[13px] text-soft">subject: {postSubject}</p>
     <a
       href={postMail}
       data-track="sponsor_contact"

@@ -144,6 +144,37 @@ test.describe("Layout", () => {
     ]);
   });
 
+  test("dark mode swaps the page colors and keeps print light", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+    const colors = () =>
+      page.evaluate(() => {
+        const css = (el: Element | null, prop: string) =>
+          el ? getComputedStyle(el).getPropertyValue(prop) : "";
+        const main = document.querySelector("main");
+        return {
+          page: css(document.body, "background-color"),
+          ink: css(document.body, "color"),
+          band: css(
+            main?.querySelector(".bg-band") ?? null,
+            "background-color"
+          ),
+          link: css(main?.querySelector("a[href^='mailto:']") ?? null, "color"),
+        };
+      });
+    expect(await colors()).toEqual({
+      page: "rgb(43, 26, 18)", // espresso
+      ink: "rgb(243, 233, 215)", // cream
+      band: "rgb(90, 52, 32)", // brown
+      link: "rgb(233, 163, 43)", // amber
+    });
+
+    await page.emulateMedia({ colorScheme: "dark", media: "print" });
+    expect((await colors()).ink).toBe("rgb(43, 26, 18)"); // espresso
+  });
+
   for (const path of ["/", "/open-hack", "/codes", "/sponsor", "/privacy"]) {
     test(`${path}: links on dark bands stay light on hover`, async ({
       page,
