@@ -17,7 +17,7 @@ test.describe("/join page", () => {
     page,
   }) => {
     await page.goto("/join");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Join");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Join Us");
     const join = page.locator("form#join");
     await expect(join).toHaveAttribute("action", "/api/join");
     await expect(join).toHaveAttribute("method", "post");

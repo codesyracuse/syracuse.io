@@ -102,15 +102,15 @@ function thanks(s: Signup, added: boolean): string {
   }
   if (s.slack && (!s.newsletter || added)) {
     parts.push(
-      "We look at Slack requests by hand to keep spammers out, so your invite will come by email in a few days."
+      "We look at Slack requests by hand to keep spammers out, so it may take a day or two for your invite email."
     );
   } else if (s.slack) {
     parts.push(
-      "We look at requests by hand to keep spammers out, so give us a few days. Your Slack invite and the email will follow."
+      "We look at requests by hand to keep spammers out, so give us a day or two. Your Slack invite and the email will follow."
     );
   } else if (!added) {
     parts.push(
-      "We look at some signups by hand to keep spammers out, so give us a few days to add you."
+      "We look at some signups by hand to keep spammers out, so give us a day or two to add you."
     );
   }
   return ["Thanks!", ...parts].join(" ");
