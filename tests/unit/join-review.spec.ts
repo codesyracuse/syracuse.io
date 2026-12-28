@@ -30,6 +30,10 @@ function fakeFetch(buttondown?: Response, resend?: Response) {
   return { fn, calls };
 }
 
+/** Every lookup answers "not found". */
+const nothingPublic = (async () =>
+  new Response("", { status: 404 })) as unknown as typeof fetch;
+
 const hosts = (calls: Call[]) => calls.map((c) => new URL(c.url).hostname);
 
 test.describe("review tokens", () => {
@@ -65,7 +69,7 @@ test.describe("review tokens", () => {
 test.describe("review page", () => {
   test("opening the link changes nothing and escapes what they typed", async () => {
     const token = await signReview(req, SECRET);
-    const p = await showReview(token, { reviewSecret: SECRET });
+    const p = await showReview(token, { reviewSecret: SECRET }, nothingPublic);
     expect(p.status).toBe(200);
     expect(p.body).toContain('method="post"');
     expect(p.body).toContain('value="approve"');

@@ -5,7 +5,7 @@ description: What syracuse.io collects when you visit, RSVP, join the Slack or s
 layout: ../layouts/ProseLayout.astro
 ---
 
-_Last updated: December 12, 2026_
+_Last updated: December 28, 2026_
 
 syracuse.io is run by CODE Syracuse (the Coalition of Digital Engagement in Syracuse), a
 501(c)(3) nonprofit. This policy covers syracuse.io and the services we use to
@@ -28,9 +28,14 @@ run it.
   location your IP address points to, to keep spammers out. We use your
   answers to review requests and make introductions. The email uses double
   opt-in: you confirm by email before you are added.
+- **What's public about your email address.** When we review a /join request by
+  hand, the review page checks whether your address has a public Gravatar or
+  GitHub profile, or appears on public GitHub commits, and whether its domain
+  can receive email. Gravatar gets a scrambled version (a hash) of your address
+  and GitHub gets the address itself. We don't save what comes back, and not
+  having a profile doesn't count against you.
 
-There are no accounts on this site, and nothing you do here is tied to your
-name.
+There are no accounts on this site.
 
 ## Do Not Track
 
@@ -63,7 +68,10 @@ for.
 - [Resend](https://resend.com/legal/privacy-policy): sends the email with your
   Slack invite once your /join request is approved
 - [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement):
-  the source of this site is public
+  the source of this site is public, and we look for a public profile when we
+  review a /join request
+- [Gravatar](https://automattic.com/privacy/): we look for a public profile
+  when we review a /join request
 
 ## Other sites
 

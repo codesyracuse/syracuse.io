@@ -25,12 +25,13 @@ function config(): ReviewConfig {
     slackInviteUrl: vars.SLACK_INVITE_URL,
     resendApiKey: vars.RESEND_API_KEY,
     emailFrom: vars.JOIN_EMAIL_FROM,
+    githubToken: vars.GITHUB_TOKEN,
   };
 }
 
 function page(p: ReviewPage): Response {
   return new Response(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${p.title} · syracuse.io</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem}blockquote{margin:.25rem 0 1rem;padding-left:.75rem;border-left:3px solid #ccc;white-space:pre-wrap}button{font:inherit;padding:.5rem 1rem;margin-right:.5rem}</style><h1>${p.title}</h1>\n${p.body}</html>`,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${p.title} · syracuse.io</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem}blockquote{margin:.25rem 0 1rem;padding-left:.75rem;border-left:3px solid #ccc;white-space:pre-wrap}button{font:inherit;padding:.5rem 1rem;margin-right:.5rem}h2{font-size:1.1rem}.profile{display:flex;gap:1rem;margin:0 0 1rem;overflow-wrap:anywhere}.profile img{border-radius:4px;flex:none}</style><h1>${p.title}</h1>\n${p.body}</html>`,
     {
       status: p.status,
       headers: {

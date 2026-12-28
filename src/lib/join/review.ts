@@ -1,8 +1,9 @@
 /**
  * The approve/deny page behind the link in each Slack review message.
  *
- * GET shows the request with Approve and Deny buttons and changes nothing, so
- * Slack's link previews can't act on it. The buttons POST back here.
+ * GET shows the request, what's public about the address (lookup.ts), and
+ * Approve and Deny buttons. It changes nothing, so Slack's link previews can't
+ * act on it. The buttons POST back here.
  *
  * - Approve: someone who asked for the email is added to Buttondown, which
  *   sends its confirmation email. Someone who asked for the Slack is emailed
@@ -17,6 +18,8 @@
  * private channel.
  */
 import { addToButtondown } from "./buttondown";
+import { lookUp } from "./lookup";
+import { html, lookupHtml } from "./lookup-html";
 import { DEFAULT_FROM, idempotencyKey, sendWithResend } from "./resend";
 import {
   isSlackHook,
@@ -41,6 +44,8 @@ export interface ReviewConfig {
   resendApiKey?: string;
   /** Who the invite comes from, like `Name <hi@example.com>`. */
   emailFrom?: string;
+  /** GitHub token with no scopes, for finding the person's public profile. */
+  githubToken?: string;
 }
 
 export interface ReviewPage {
@@ -48,15 +53,6 @@ export interface ReviewPage {
   title: string;
   /** HTML for the page body. Everything from the request is escaped. */
   body: string;
-}
-
-function html(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 function wants(r: ReviewRequest): string {
@@ -92,17 +88,20 @@ function summary(r: ReviewRequest): string {
 export async function showReview(
   token: string,
   config: ReviewConfig,
+  fetchImpl: Fetch = fetch,
   now = Date.now()
 ): Promise<ReviewPage> {
   if (!config.reviewSecret) return notConfigured;
   const r = await verifyReview(token, config.reviewSecret, now);
   if (!r) return invalid;
   const t = html(token);
+  const found = await lookUp(r.email, config.githubToken, fetchImpl);
   return {
     status: 200,
     title: "Review a /join request",
     body: [
       summary(r),
+      lookupHtml(r.email, found),
       `<form method="post"><input type="hidden" name="t" value="${t}"><button name="action" value="approve">Approve</button> <button name="action" value="deny">Deny</button></form>`,
     ].join("\n"),
   };
